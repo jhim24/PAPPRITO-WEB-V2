@@ -88,6 +88,7 @@
 
         </a>
 
+
         <a
             href="../index.html"
             class="reservation-logo">
@@ -129,15 +130,11 @@
         <div class="hero-content">
 
             <span>
-
                 BOOK YOUR TABLE
-
             </span>
 
             <h1>
-
                 RESERVATION
-
             </h1>
 
             <p>
@@ -147,6 +144,7 @@
                 PAPPRITO Restaurant.
 
             </p>
+
 
             <div class="hero-buttons">
 
@@ -187,9 +185,7 @@
             <span>PAPPRITO RESTAURANT</span>
 
             <h2>
-
                 Reserve Your Table
-
             </h2>
 
             <p>
@@ -319,21 +315,15 @@
                             required>
 
                             <option value="">
-
                                 Choose Branch
-
                             </option>
 
                             <option value="PAPPRITO Rotunda Main">
-
                                 PAPPRITO Rotunda Main
-
                             </option>
 
                             <option value="PAPPRITO Mahogany">
-
                                 PAPPRITO Mahogany
-
                             </option>
 
                         </select>
@@ -407,87 +397,59 @@
                             required>
 
                             <option value="">
-
                                 Select number of guests
-
                             </option>
 
                             <option value="1">
-
                                 1 Guest
-
                             </option>
 
                             <option value="2">
-
                                 2 Guests
-
                             </option>
 
                             <option value="3">
-
                                 3 Guests
-
                             </option>
 
                             <option value="4">
-
                                 4 Guests
-
                             </option>
 
                             <option value="5">
-
                                 5 Guests
-
                             </option>
 
                             <option value="6">
-
                                 6 Guests
-
                             </option>
 
                             <option value="7">
-
                                 7 Guests
-
                             </option>
 
                             <option value="8">
-
                                 8 Guests
-
                             </option>
 
                             <option value="9">
-
                                 9 Guests
-
                             </option>
 
                             <option value="10">
-
                                 10 Guests
-
                             </option>
 
                             <option value="11">
-
                                 11 Guests
-
                             </option>
 
                             <option value="12">
-
                                 12 Guests
-
                             </option>
 
                             <option value="13+">
-
                                 13+ Guests
-
                             </option>
 
                         </select>
@@ -558,9 +520,7 @@
                         <i class="fa-solid fa-paper-plane"></i>
 
                         <span>
-
                             Send Reservation
-
                         </span>
 
                     </button>
@@ -575,7 +535,6 @@
                         class="reservation-status"
                         role="status"
                         aria-live="polite">
-
                     </div>
 
 
@@ -590,10 +549,6 @@
 
             <div class="reservation-info">
 
-
-                <!-- ==============================================
-                     RESTAURANT INFO
-                =============================================== -->
 
                 <div class="info-card">
 
@@ -621,9 +576,7 @@
                             <i class="fa-solid fa-location-dot"></i>
 
                             <span>
-
                                 Tagaytay City, Cavite, Philippines
-
                             </span>
 
                         </li>
@@ -634,9 +587,7 @@
                             <i class="fa-solid fa-phone"></i>
 
                             <span>
-
                                 +63 912 345 6789
-
                             </span>
 
                         </li>
@@ -647,9 +598,7 @@
                             <i class="fa-solid fa-envelope"></i>
 
                             <span>
-
                                 info@papprito.com
-
                             </span>
 
                         </li>
@@ -660,9 +609,7 @@
                             <i class="fa-solid fa-clock"></i>
 
                             <span>
-
                                 Daily • 9:00 AM – 10:00 PM
-
                             </span>
 
                         </li>
@@ -673,9 +620,7 @@
                             <i class="fa-solid fa-car"></i>
 
                             <span>
-
                                 Free Parking Available
-
                             </span>
 
                         </li>
@@ -686,9 +631,7 @@
                             <i class="fa-solid fa-wifi"></i>
 
                             <span>
-
                                 Free Wi-Fi
-
                             </span>
 
                         </li>
@@ -716,16 +659,12 @@
                     <div class="branch-item">
 
                         <h4>
-
                             PAPPRITO Rotunda Main
-
                         </h4>
 
                         <p>
-
                             Tagaytay Rotunda,
                             Tagaytay City
-
                         </p>
 
                     </div>
@@ -734,16 +673,12 @@
                     <div class="branch-item">
 
                         <h4>
-
                             PAPPRITO Mahogany
-
                         </h4>
 
                         <p>
-
                             Mahogany Avenue,
                             Tagaytay City
-
                         </p>
 
                     </div>
@@ -798,9 +733,7 @@
             <span>LOCATION</span>
 
             <h2>
-
                 Find Us Easily
-
             </h2>
 
             <p>
@@ -845,9 +778,7 @@
             <span>HELP CENTER</span>
 
             <h2>
-
                 Reservation Guidelines
-
             </h2>
 
             <p>
@@ -861,6 +792,7 @@
 
 
         <div class="faq-grid">
+
 
             <div class="faq-card">
 
@@ -942,6 +874,7 @@
 
             </div>
 
+
         </div>
 
     </div>
@@ -960,9 +893,7 @@
         <div class="footer-card">
 
             <h2>
-
                 Ready to Dine at PAPPRITO?
-
             </h2>
 
             <p>
@@ -994,14 +925,9 @@
 
 
 <!-- ==========================================================
-     JAVASCRIPT
-========================================================== -->
-
-<script src="../assets/js/main.js"></script>
-
-
-<!-- ==========================================================
-     FIREBASE V8
+     FIREBASE
+     IMPORTANT:
+     Firebase MUST load before reservation.js
 ========================================================== -->
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -1018,7 +944,7 @@
     const firebaseConfig = {
 
         apiKey:
-            "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
+            "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHEU",
 
         authDomain:
             "papprito-orders.firebaseapp.com",
@@ -1041,10 +967,6 @@
     };
 
 
-    /* ======================================================
-       INITIALIZE FIREBASE
-    ====================================================== */
-
     if(
         !firebase.apps.length
     ){
@@ -1056,29 +978,40 @@
     }
 
 
-    /* ======================================================
-       DATABASE CONNECTION
-    ====================================================== */
-
-    const pappritoDB =
+    const db =
         firebase.database();
 
 
     console.log(
-        "✅ PAPPRITO Firebase Connected"
+        "=========================================="
     );
 
     console.log(
-        "📡 Database:",
+        "✅ PAPPRITO WEBSITE FIREBASE CONNECTED"
+    );
+
+    console.log(
+        "Project:",
+        firebase.app().options.projectId
+    );
+
+    console.log(
+        "Database:",
         firebase.app().options.databaseURL
+    );
+
+    console.log(
+        "=========================================="
     );
 
 </script>
 
 
 <!-- ==========================================================
-     RESERVATION MODULE
+     WEBSITE JAVASCRIPT
 ========================================================== -->
+
+<script src="../assets/js/main.js"></script>
 
 <script src="../assets/js/reservation.js"></script>
 
