@@ -4,7 +4,7 @@
      PAPPRITO WEB V5
      File        : reservation.html
      Description : Table Reservation
-     Version     : 5.1.0
+     Version     : 6.0.0
 ========================================================== -->
 
 <html lang="en">
@@ -35,6 +35,10 @@
         rel="icon"
         href="../assets/images/logo/favicon.png">
 
+    <!-- ======================================================
+         GOOGLE FONT
+    ======================================================= -->
+
     <link
         rel="preconnect"
         href="https://fonts.googleapis.com">
@@ -48,9 +52,17 @@
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
 
+    <!-- ======================================================
+         FONT AWESOME
+    ======================================================= -->
+
     <link
         rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- ======================================================
+         PAPPRITO CSS
+    ======================================================= -->
 
     <link
         rel="stylesheet"
@@ -138,11 +150,9 @@
             </h1>
 
             <p>
-
                 Reserve your table today and enjoy authentic Filipino
                 cuisine with family, friends, and loved ones at
                 PAPPRITO Restaurant.
-
             </p>
 
 
@@ -189,10 +199,8 @@
             </h2>
 
             <p>
-
                 Fill out the reservation form below and our team
                 will contact you to confirm your booking.
-
             </p>
 
         </div>
@@ -210,11 +218,6 @@
             ================================================== -->
 
             <div class="reservation-card">
-
-
-                <!-- ==================================================
-                     BOOKING FORM
-                ================================================== -->
 
                 <form
                     id="bookingForm"
@@ -481,7 +484,7 @@
 
 
                     <!-- ==========================================
-                         CONFIRMATION CHECKBOX
+                         CONFIRMATION
                     =========================================== -->
 
                     <div class="reservation-check">
@@ -495,12 +498,10 @@
                                 required>
 
                             <span>
-
                                 I confirm that the information provided
                                 is correct and understand that my
                                 reservation is subject to confirmation
                                 by PAPPRITO Restaurant.
-
                             </span>
 
                         </label>
@@ -509,7 +510,7 @@
 
 
                     <!-- ==========================================
-                         SEND RESERVATION
+                         SEND BUTTON
                     =========================================== -->
 
                     <button
@@ -527,7 +528,7 @@
 
 
                     <!-- ==========================================
-                         STATUS MESSAGE
+                         STATUS
                     =========================================== -->
 
                     <div
@@ -550,6 +551,10 @@
             <div class="reservation-info">
 
 
+                <!-- ==============================================
+                     RESTAURANT
+                =============================================== -->
+
                 <div class="info-card">
 
                     <h3>
@@ -561,11 +566,9 @@
                     </h3>
 
                     <p>
-
                         We are excited to welcome you. Reserve your
                         table in advance for a smooth and enjoyable
                         dining experience.
-
                     </p>
 
 
@@ -687,7 +690,7 @@
 
 
                 <!-- ==============================================
-                     RESERVATION REMINDER
+                     REMINDER
                 =============================================== -->
 
                 <div class="info-card reservation-reminder">
@@ -701,11 +704,9 @@
                     </h3>
 
                     <p>
-
                         Your reservation is not considered confirmed
                         until our team contacts you or confirms your
                         request.
-
                     </p>
 
                 </div>
@@ -737,10 +738,8 @@
             </h2>
 
             <p>
-
                 Visit our restaurant and enjoy an unforgettable
                 dining experience.
-
             </p>
 
         </div>
@@ -749,13 +748,9 @@
         <div class="map-wrapper">
 
             <iframe
-
                 src="https://www.google.com/maps?q=Tagaytay&output=embed"
-
                 loading="lazy"
-
                 allowfullscreen>
-
             </iframe>
 
         </div>
@@ -782,10 +777,8 @@
             </h2>
 
             <p>
-
                 Please review our reservation policies before
                 booking your table.
-
             </p>
 
         </div>
@@ -805,11 +798,9 @@
                 </h3>
 
                 <p>
-
                     Complete the reservation form and click
                     <strong>Send Reservation</strong>.
                     Our staff will contact you to confirm your booking.
-
                 </p>
 
             </div>
@@ -826,10 +817,8 @@
                 </h3>
 
                 <p>
-
                     Yes. Walk-ins are welcome, subject to table
                     availability.
-
                 </p>
 
             </div>
@@ -846,10 +835,8 @@
                 </h3>
 
                 <p>
-
                     Yes. Please notify us at least two hours before
                     your reserved schedule.
-
                 </p>
 
             </div>
@@ -866,10 +853,8 @@
                 </h3>
 
                 <p>
-
                     Absolutely! Birthdays, anniversaries, meetings,
                     and family gatherings are welcome.
-
                 </p>
 
             </div>
@@ -897,10 +882,8 @@
             </h2>
 
             <p>
-
                 We look forward to serving you with authentic Filipino
                 cuisine and exceptional hospitality.
-
             </p>
 
 
@@ -925,8 +908,7 @@
 
 
 <!-- ==========================================================
-     FIREBASE
-     IMPORTANT:
+     FIREBASE SDK
      Firebase MUST load before reservation.js
 ========================================================== -->
 
@@ -936,7 +918,7 @@
 
 
 <!-- ==========================================================
-     PAPPRITO FIREBASE CONFIG
+     PAPPRITO FIREBASE
 ========================================================== -->
 
 <script>
@@ -944,7 +926,7 @@
     const firebaseConfig = {
 
         apiKey:
-            "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHEU",
+            "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
 
         authDomain:
             "papprito-orders.firebaseapp.com",
@@ -967,9 +949,11 @@
     };
 
 
-    if(
-        !firebase.apps.length
-    ){
+    /*
+     * Initialize Firebase only once
+     */
+
+    if (!firebase.apps.length) {
 
         firebase.initializeApp(
             firebaseConfig
@@ -978,16 +962,50 @@
     }
 
 
+    /*
+     * Realtime Database
+     */
+
     const db =
         firebase.database();
 
+
+    /*
+     * Firebase connection test
+     */
+
+    db.ref(".info/connected").on(
+        "value",
+        function(snapshot) {
+
+            if (snapshot.val() === true) {
+
+                console.log(
+                    "✅ PAPPRITO Firebase Database Connected"
+                );
+
+            } else {
+
+                console.log(
+                    "⚠️ PAPPRITO Firebase Database Disconnected"
+                );
+
+            }
+
+        }
+    );
+
+
+    /*
+     * Firebase information
+     */
 
     console.log(
         "=========================================="
     );
 
     console.log(
-        "✅ PAPPRITO WEBSITE FIREBASE CONNECTED"
+        "PAPPRITO WEBSITE FIREBASE"
     );
 
     console.log(
