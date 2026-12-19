@@ -1,1039 +1,436 @@
 <!DOCTYPE html>
-
-<!-- ==========================================================
-     PAPPRITO WEB V5
-     File        : reservation.html
-     Description : Table Reservation
-     Version     : 6.0.0
-========================================================== -->
-
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="theme-color"
-        content="#D71920">
+    <meta name="theme-color" content="#d71920">
 
-    <title>Reservation | PAPPRITO Restaurant</title>
+    <title>PAPPRITO | Table Reservation</title>
 
-    <meta
-        name="description"
-        content="Reserve your table at PAPPRITO Restaurant.">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    <meta
-        name="keywords"
-        content="PAPPRITO, Restaurant, Reservation, Tagaytay, Filipino Food">
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+            min-height: 100vh;
+        }
 
-    <link
-        rel="icon"
-        href="../assets/images/logo/favicon.png">
+        .header {
+            background: #111;
+            color: #fff;
+            padding: 18px 20px;
+            text-align: center;
+            border-bottom: 4px solid #d71920;
+        }
 
-    <!-- ======================================================
-         GOOGLE FONT
-    ======================================================= -->
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
 
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com">
+        .logo span {
+            color: #ffcc00;
+        }
 
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin>
+        .subtitle {
+            margin-top: 5px;
+            color: #ddd;
+            font-size: 14px;
+        }
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
+        .container {
+            width: 100%;
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
 
-    <!-- ======================================================
-         FONT AWESOME
-    ======================================================= -->
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        }
 
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+        .title {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 800;
+        }
 
-    <!-- ======================================================
-         PAPPRITO CSS
-    ======================================================= -->
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
 
-    <link
-        rel="stylesheet"
-        href="../assets/css/style.css">
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
 
-    <link
-        rel="stylesheet"
-        href="../assets/css/global.css">
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
 
-    <link
-        rel="stylesheet"
-        href="../assets/css/reservation.css">
+        .full {
+            grid-column: 1 / -1;
+        }
 
+        label {
+            font-weight: 700;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        label span {
+            color: #d71920;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            padding: 13px 14px;
+            font-size: 15px;
+            outline: none;
+            background: #fff;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #d71920;
+            box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.08);
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .agree {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .agree input {
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        .button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #d71920;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .button:hover {
+            background: #b9151b;
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            display: none;
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status.success {
+            display: block;
+            background: #e8f7ed;
+            color: #176b35;
+            border: 1px solid #b9e5c7;
+        }
+
+        .status.error {
+            display: block;
+            background: #fdeaea;
+            color: #a71919;
+            border: 1px solid #f2bcbc;
+        }
+
+        .info {
+            margin-top: 20px;
+            background: #fff8d9;
+            border-left: 4px solid #ffcc00;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                margin: 15px auto;
+            }
+
+            .card {
+                padding: 20px 16px;
+                border-radius: 10px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .logo {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
-
 
 <body>
 
-
-<!-- ==========================================================
-     HEADER
-========================================================== -->
-
-<header id="header">
-
-    <div class="reservation-header">
-
-        <a
-            href="../index.html"
-            class="reservation-back-home">
-
-            <i class="fa-solid fa-arrow-left"></i>
-
-            <span>Back to Home</span>
-
-        </a>
-
-
-        <a
-            href="../index.html"
-            class="reservation-logo">
-
-            <img
-                src="../assets/images/logo/logo.png"
-                alt="PAPPRITO Restaurant">
-
-            <div>
-
-                <strong>PAPPRITO</strong>
-
-                <small>Restaurant</small>
-
-            </div>
-
-        </a>
-
+<header class="header">
+    <div class="logo">
+        PAPPRITO <span>RESTAURANT</span>
     </div>
 
+    <div class="subtitle">
+        Table Reservation
+    </div>
 </header>
 
+<main class="container">
 
-<!-- ==========================================================
-     MAIN
-========================================================== -->
+    <div class="card">
 
-<main>
+        <h1 class="title">
+            Reserve a Table
+        </h1>
 
+        <p class="description">
+            Please complete the form below to request your reservation.
+        </p>
 
-<!-- ==========================================================
-     RESERVATION HERO
-========================================================== -->
+        <form id="reservationForm">
 
-<section id="reservation-hero">
+            <div class="form-grid">
 
-    <div class="container">
+                <div class="form-group">
+                    <label>
+                        Full Name <span>*</span>
+                    </label>
 
-        <div class="hero-content">
-
-            <span>
-                BOOK YOUR TABLE
-            </span>
-
-            <h1>
-                RESERVATION
-            </h1>
-
-            <p>
-                Reserve your table today and enjoy authentic Filipino
-                cuisine with family, friends, and loved ones at
-                PAPPRITO Restaurant.
-            </p>
-
-
-            <div class="hero-buttons">
-
-                <a
-                    href="../index.html"
-                    class="btn-home">
-
-                    <i class="fa-solid fa-house"></i>
-
-                    Back to Home
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- ==========================================================
-     RESERVATION FORM
-========================================================== -->
-
-<section id="reservation-form">
-
-    <div class="container">
-
-
-        <!-- ==================================================
-             SECTION TITLE
-        ================================================== -->
-
-        <div class="section-title">
-
-            <span>PAPPRITO RESTAURANT</span>
-
-            <h2>
-                Reserve Your Table
-            </h2>
-
-            <p>
-                Fill out the reservation form below and our team
-                will contact you to confirm your booking.
-            </p>
-
-        </div>
-
-
-        <!-- ==================================================
-             RESERVATION GRID
-        ================================================== -->
-
-        <div class="reservation-grid">
-
-
-            <!-- ==================================================
-                 FORM CARD
-            ================================================== -->
-
-            <div class="reservation-card">
-
-                <form
-                    id="bookingForm"
-                    class="booking-form">
-
-
-                    <!-- ==========================================
-                         FULL NAME
-                    =========================================== -->
-
-                    <div class="form-group">
-
-                        <label for="fullname">
-
-                            Full Name
-
-                            <span>*</span>
-
-                        </label>
-
-                        <input
-                            type="text"
-                            id="fullname"
-                            name="fullname"
-                            placeholder="Enter your full name"
-                            autocomplete="name"
-                            required>
-
-                    </div>
-
-
-                    <!-- ==========================================
-                         MOBILE
-                    =========================================== -->
-
-                    <div class="form-group">
-
-                        <label for="mobile">
-
-                            Mobile Number
-
-                            <span>*</span>
-
-                        </label>
-
-                        <input
-                            type="tel"
-                            id="mobile"
-                            name="mobile"
-                            placeholder="+63 912 345 6789"
-                            autocomplete="tel"
-                            required>
-
-                    </div>
-
-
-                    <!-- ==========================================
-                         EMAIL
-                    =========================================== -->
-
-                    <div class="form-group">
-
-                        <label for="email">
-
-                            Email Address
-
-                            <small>Optional</small>
-
-                        </label>
-
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="example@email.com"
-                            autocomplete="email">
-
-                    </div>
-
-
-                    <!-- ==========================================
-                         BRANCH
-                    =========================================== -->
-
-                    <div class="form-group">
-
-                        <label for="branch">
-
-                            Select Branch
-
-                            <span>*</span>
-
-                        </label>
-
-                        <select
-                            id="branch"
-                            name="branch"
-                            required>
-
-                            <option value="">
-                                Choose Branch
-                            </option>
-
-                            <option value="PAPPRITO Rotunda Main">
-                                PAPPRITO Rotunda Main
-                            </option>
-
-                            <option value="PAPPRITO Mahogany">
-                                PAPPRITO Mahogany
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- ==========================================
-                         DATE + TIME
-                    =========================================== -->
-
-                    <div class="form-row">
-
-                        <div class="form-group">
-
-                            <label for="date">
-
-                                Date
-
-                                <span>*</span>
-
-                            </label>
-
-                            <input
-                                type="date"
-                                id="date"
-                                name="date"
-                                required>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="time">
-
-                                Time
-
-                                <span>*</span>
-
-                            </label>
-
-                            <input
-                                type="time"
-                                id="time"
-                                name="time"
-                                required>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- ==========================================
-                         NUMBER OF GUESTS
-                    =========================================== -->
-
-                    <div class="form-group">
-
-                        <label for="guests">
-
-                            Number of Guests
-
-                            <span>*</span>
-
-                        </label>
-
-                        <select
-                            id="guests"
-                            name="guests"
-                            required>
-
-                            <option value="">
-                                Select number of guests
-                            </option>
-
-                            <option value="1">
-                                1 Guest
-                            </option>
-
-                            <option value="2">
-                                2 Guests
-                            </option>
-
-                            <option value="3">
-                                3 Guests
-                            </option>
-
-                            <option value="4">
-                                4 Guests
-                            </option>
-
-                            <option value="5">
-                                5 Guests
-                            </option>
-
-                            <option value="6">
-                                6 Guests
-                            </option>
-
-                            <option value="7">
-                                7 Guests
-                            </option>
-
-                            <option value="8">
-                                8 Guests
-                            </option>
-
-                            <option value="9">
-                                9 Guests
-                            </option>
-
-                            <option value="10">
-                                10 Guests
-                            </option>
-
-                            <option value="11">
-                                11 Guests
-                            </option>
-
-                            <option value="12">
-                                12 Guests
-                            </option>
-
-                            <option value="13+">
-                                13+ Guests
-                            </option>
-
-                        </select>
-
-                    </div>
-
-
-                    <!-- ==========================================
-                         SPECIAL REQUEST
-                    =========================================== -->
-
-                    <div class="form-group">
-
-                        <label for="message">
-
-                            Special Request
-
-                            <small>Optional</small>
-
-                        </label>
-
-                        <textarea
-                            id="message"
-                            name="message"
-                            rows="5"
-                            placeholder="Birthday, anniversary, preferred table, special occasion, or other requests..."></textarea>
-
-                    </div>
-
-
-                    <!-- ==========================================
-                         CONFIRMATION
-                    =========================================== -->
-
-                    <div class="reservation-check">
-
-                        <label>
-
-                            <input
-                                type="checkbox"
-                                id="reservationAgree"
-                                name="reservationAgree"
-                                required>
-
-                            <span>
-                                I confirm that the information provided
-                                is correct and understand that my
-                                reservation is subject to confirmation
-                                by PAPPRITO Restaurant.
-                            </span>
-
-                        </label>
-
-                    </div>
-
-
-                    <!-- ==========================================
-                         SEND BUTTON
-                    =========================================== -->
-
-                    <button
-                        type="submit"
-                        id="sendReservationBtn"
-                        class="send-reservation-btn">
-
-                        <i class="fa-solid fa-paper-plane"></i>
-
-                        <span>
-                            Send Reservation
-                        </span>
-
-                    </button>
-
-
-                    <!-- ==========================================
-                         STATUS
-                    =========================================== -->
-
-                    <div
-                        id="reservationStatus"
-                        class="reservation-status"
-                        role="status"
-                        aria-live="polite">
-                    </div>
-
-
-                </form>
-
-            </div>
-
-
-            <!-- ==================================================
-                 RESTAURANT INFORMATION
-            ================================================== -->
-
-            <div class="reservation-info">
-
-
-                <!-- ==============================================
-                     RESTAURANT
-                =============================================== -->
-
-                <div class="info-card">
-
-                    <h3>
-
-                        <i class="fa-solid fa-store"></i>
-
-                        PAPPRITO Restaurant
-
-                    </h3>
-
-                    <p>
-                        We are excited to welcome you. Reserve your
-                        table in advance for a smooth and enjoyable
-                        dining experience.
-                    </p>
-
-
-                    <ul class="info-list">
-
-                        <li>
-
-                            <i class="fa-solid fa-location-dot"></i>
-
-                            <span>
-                                Tagaytay City, Cavite, Philippines
-                            </span>
-
-                        </li>
-
-
-                        <li>
-
-                            <i class="fa-solid fa-phone"></i>
-
-                            <span>
-                                +63 912 345 6789
-                            </span>
-
-                        </li>
-
-
-                        <li>
-
-                            <i class="fa-solid fa-envelope"></i>
-
-                            <span>
-                                info@papprito.com
-                            </span>
-
-                        </li>
-
-
-                        <li>
-
-                            <i class="fa-solid fa-clock"></i>
-
-                            <span>
-                                Daily • 9:00 AM – 10:00 PM
-                            </span>
-
-                        </li>
-
-
-                        <li>
-
-                            <i class="fa-solid fa-car"></i>
-
-                            <span>
-                                Free Parking Available
-                            </span>
-
-                        </li>
-
-
-                        <li>
-
-                            <i class="fa-solid fa-wifi"></i>
-
-                            <span>
-                                Free Wi-Fi
-                            </span>
-
-                        </li>
-
-                    </ul>
-
+                    <input
+                        type="text"
+                        id="fullname"
+                        name="fullname"
+                        placeholder="Enter your full name"
+                        required
+                    >
                 </div>
 
+                <div class="form-group">
+                    <label>
+                        Mobile Number <span>*</span>
+                    </label>
 
-                <!-- ==============================================
-                     BRANCHES
-                =============================================== -->
+                    <input
+                        type="tel"
+                        id="mobile"
+                        name="mobile"
+                        placeholder="Enter mobile number"
+                        required
+                    >
+                </div>
 
-                <div class="info-card">
+                <div class="form-group">
+                    <label>
+                        Email Address
+                    </label>
 
-                    <h3>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter email address"
+                    >
+                </div>
 
-                        <i class="fa-solid fa-map-location-dot"></i>
+                <div class="form-group">
+                    <label>
+                        Branch <span>*</span>
+                    </label>
 
-                        Our Branches
-
-                    </h3>
-
-
-                    <div class="branch-item">
-
-                        <h4>
+                    <select
+                        id="branch"
+                        name="branch"
+                        required
+                    >
+                        <option value="">Select Branch</option>
+                        <option value="PAPPRITO Rotunda Main">
                             PAPPRITO Rotunda Main
-                        </h4>
-
-                        <p>
-                            Tagaytay Rotunda,
-                            Tagaytay City
-                        </p>
-
-                    </div>
-
-
-                    <div class="branch-item">
-
-                        <h4>
+                        </option>
+                        <option value="PAPPRITO Mahogany">
                             PAPPRITO Mahogany
-                        </h4>
-
-                        <p>
-                            Mahogany Avenue,
-                            Tagaytay City
-                        </p>
-
-                    </div>
-
+                        </option>
+                    </select>
                 </div>
 
+                <div class="form-group">
+                    <label>
+                        Reservation Date <span>*</span>
+                    </label>
 
-                <!-- ==============================================
-                     REMINDER
-                =============================================== -->
-
-                <div class="info-card reservation-reminder">
-
-                    <h3>
-
-                        <i class="fa-solid fa-circle-info"></i>
-
-                        Reservation Reminder
-
-                    </h3>
-
-                    <p>
-                        Your reservation is not considered confirmed
-                        until our team contacts you or confirms your
-                        request.
-                    </p>
-
+                    <input
+                        type="date"
+                        id="date"
+                        name="date"
+                        required
+                    >
                 </div>
 
+                <div class="form-group">
+                    <label>
+                        Reservation Time <span>*</span>
+                    </label>
+
+                    <input
+                        type="time"
+                        id="time"
+                        name="time"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Number of Guests <span>*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="guests"
+                        name="guests"
+                        min="1"
+                        max="100"
+                        placeholder="Number of guests"
+                        required
+                    >
+                </div>
+
+                <div class="form-group full">
+                    <label>
+                        Special Request / Message
+                    </label>
+
+                    <textarea
+                        id="message"
+                        name="message"
+                        placeholder="Optional message or special request"
+                    ></textarea>
+                </div>
 
             </div>
 
+            <label class="agree">
+                <input
+                    type="checkbox"
+                    id="reservationAgree"
+                    required
+                >
+
+                <span>
+                    I confirm that the information provided is correct
+                    and I would like to request this reservation.
+                </span>
+            </label>
+
+            <button
+                type="submit"
+                id="submitReservation"
+                class="button"
+            >
+                Submit Reservation
+            </button>
+
+            <div
+                id="reservationStatus"
+                class="status"
+            ></div>
+
+        </form>
+
+        <div class="info">
+            <strong>Important:</strong>
+            Your reservation request will be submitted for confirmation.
+            A reservation is not considered confirmed until it is approved
+            by PAPPRITO Restaurant.
         </div>
 
     </div>
-
-</section>
-
-
-<!-- ==========================================================
-     GOOGLE MAP
-========================================================== -->
-
-<section id="reservation-map">
-
-    <div class="container">
-
-        <div class="section-title">
-
-            <span>LOCATION</span>
-
-            <h2>
-                Find Us Easily
-            </h2>
-
-            <p>
-                Visit our restaurant and enjoy an unforgettable
-                dining experience.
-            </p>
-
-        </div>
-
-
-        <div class="map-wrapper">
-
-            <iframe
-                src="https://www.google.com/maps?q=Tagaytay&output=embed"
-                loading="lazy"
-                allowfullscreen>
-            </iframe>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- ==========================================================
-     FAQ
-========================================================== -->
-
-<section id="reservation-faq">
-
-    <div class="container">
-
-        <div class="section-title">
-
-            <span>HELP CENTER</span>
-
-            <h2>
-                Reservation Guidelines
-            </h2>
-
-            <p>
-                Please review our reservation policies before
-                booking your table.
-            </p>
-
-        </div>
-
-
-        <div class="faq-grid">
-
-
-            <div class="faq-card">
-
-                <h3>
-
-                    <i class="fa-solid fa-circle-question"></i>
-
-                    How do I reserve a table?
-
-                </h3>
-
-                <p>
-                    Complete the reservation form and click
-                    <strong>Send Reservation</strong>.
-                    Our staff will contact you to confirm your booking.
-                </p>
-
-            </div>
-
-
-            <div class="faq-card">
-
-                <h3>
-
-                    <i class="fa-solid fa-users"></i>
-
-                    Do you accept walk-ins?
-
-                </h3>
-
-                <p>
-                    Yes. Walk-ins are welcome, subject to table
-                    availability.
-                </p>
-
-            </div>
-
-
-            <div class="faq-card">
-
-                <h3>
-
-                    <i class="fa-solid fa-calendar-xmark"></i>
-
-                    Can I cancel my reservation?
-
-                </h3>
-
-                <p>
-                    Yes. Please notify us at least two hours before
-                    your reserved schedule.
-                </p>
-
-            </div>
-
-
-            <div class="faq-card">
-
-                <h3>
-
-                    <i class="fa-solid fa-cake-candles"></i>
-
-                    Do you accommodate special occasions?
-
-                </h3>
-
-                <p>
-                    Absolutely! Birthdays, anniversaries, meetings,
-                    and family gatherings are welcome.
-                </p>
-
-            </div>
-
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- ==========================================================
-     FOOTER CTA
-========================================================== -->
-
-<footer id="reservation-footer">
-
-    <div class="container">
-
-        <div class="footer-card">
-
-            <h2>
-                Ready to Dine at PAPPRITO?
-            </h2>
-
-            <p>
-                We look forward to serving you with authentic Filipino
-                cuisine and exceptional hospitality.
-            </p>
-
-
-            <a
-                href="../index.html"
-                class="btn-home">
-
-                <i class="fa-solid fa-house"></i>
-
-                Back to Home
-
-            </a>
-
-        </div>
-
-    </div>
-
-</footer>
-
 
 </main>
 
+<footer class="footer">
+    © PAPPRITO Restaurant. All rights reserved.
+</footer>
 
-<!-- ==========================================================
-     FIREBASE SDK
-     Firebase MUST load before reservation.js
-========================================================== -->
 
+<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
-
-<!-- ==========================================================
-     PAPPRITO FIREBASE
-========================================================== -->
-
-<script>
-
-    const firebaseConfig = {
-
-        apiKey:
-            "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
-
-        authDomain:
-            "papprito-orders.firebaseapp.com",
-
-        databaseURL:
-            "https://papprito-orders-default-rtdb.firebaseio.com",
-
-        projectId:
-            "papprito-orders",
-
-        storageBucket:
-            "papprito-orders.firebasestorage.app",
-
-        messagingSenderId:
-            "831941801424",
-
-        appId:
-            "1:831941801424:web:40a99cdfb312dac2d275d5"
-
-    };
-
-
-    /*
-     * Initialize Firebase only once
-     */
-
-    if (!firebase.apps.length) {
-
-        firebase.initializeApp(
-            firebaseConfig
-        );
-
-    }
-
-
-    /*
-     * Realtime Database
-     */
-
-    const db =
-        firebase.database();
-
-
-    /*
-     * Firebase connection test
-     */
-
-    db.ref(".info/connected").on(
-        "value",
-        function(snapshot) {
-
-            if (snapshot.val() === true) {
-
-                console.log(
-                    "✅ PAPPRITO Firebase Database Connected"
-                );
-
-            } else {
-
-                console.log(
-                    "⚠️ PAPPRITO Firebase Database Disconnected"
-                );
-
-            }
-
-        }
-    );
-
-
-    /*
-     * Firebase information
-     */
-
-    console.log(
-        "=========================================="
-    );
-
-    console.log(
-        "PAPPRITO WEBSITE FIREBASE"
-    );
-
-    console.log(
-        "Project:",
-        firebase.app().options.projectId
-    );
-
-    console.log(
-        "Database:",
-        firebase.app().options.databaseURL
-    );
-
-    console.log(
-        "=========================================="
-    );
-
-</script>
-
-
-<!-- ==========================================================
-     WEBSITE JAVASCRIPT
-========================================================== -->
-
-<script src="../assets/js/main.js"></script>
-
-<script src="../assets/js/reservation.js"></script>
-
+<!-- New reservation JavaScript -->
+<script src="assets/js/reservation-new.js"></script>
 
 </body>
-
 </html>
