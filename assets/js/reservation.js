@@ -13,7 +13,7 @@
 const PAPPRITO_FIREBASE_CONFIG = {
 
     apiKey:
-        "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
+        "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHEuA",
 
     authDomain:
         "papprito-orders.firebaseapp.com",
@@ -53,26 +53,8 @@ function loadFirebaseScript(src){
 
             if(existingScript){
 
-                existingScript.addEventListener(
-                    "load",
-                    resolve,
-                    {
-                        once: true
-                    }
-                );
-
-                existingScript.addEventListener(
-                    "error",
-                    reject,
-                    {
-                        once: true
-                    }
-                );
-
-
                 /*
-                 * If script is already loaded,
-                 * resolve immediately.
+                 * Firebase is already available.
                  */
 
                 if(
@@ -82,7 +64,45 @@ function loadFirebaseScript(src){
 
                     resolve();
 
+                    return;
+
                 }
+
+
+                /*
+                 * Wait if the existing script
+                 * is still loading.
+                 */
+
+                existingScript.addEventListener(
+                    "load",
+                    function(){
+
+                        resolve();
+
+                    },
+                    {
+                        once: true
+                    }
+                );
+
+
+                existingScript.addEventListener(
+                    "error",
+                    function(){
+
+                        reject(
+                            new Error(
+                                "Unable to load Firebase SDK."
+                            )
+                        );
+
+                    },
+                    {
+                        once: true
+                    }
+                );
+
 
                 return;
 
@@ -141,9 +161,9 @@ async function initializePAPPRITOFirebase(){
 
     try{
 
-        /*
-         * Firebase App SDK
-         */
+        /* ==================================================
+           FIREBASE APP SDK
+        ================================================== */
 
         if(
             typeof firebase ===
@@ -157,9 +177,9 @@ async function initializePAPPRITOFirebase(){
         }
 
 
-        /*
-         * Firebase Realtime Database SDK
-         */
+        /* ==================================================
+           FIREBASE REALTIME DATABASE SDK
+        ================================================== */
 
         if(
             typeof firebase.database !==
@@ -173,9 +193,9 @@ async function initializePAPPRITOFirebase(){
         }
 
 
-        /*
-         * Initialize Firebase
-         */
+        /* ==================================================
+           INITIALIZE APP
+        ================================================== */
 
         if(
             !firebase.apps ||
@@ -199,7 +219,7 @@ async function initializePAPPRITOFirebase(){
     }catch(error){
 
         console.error(
-            "❌ Firebase initialization error:",
+            "❌ PAPPRITO Firebase Initialization Error:",
             error
         );
 
@@ -227,6 +247,10 @@ document.addEventListener(
 
         if(!bookingForm){
 
+            console.warn(
+                "PAPPRITO reservation form not found."
+            );
+
             return;
 
         }
@@ -249,18 +273,25 @@ document.addEventListener(
         );
 
 
-        /*
-         * Initialize Firebase when page loads.
-         */
+        /* ==================================================
+           INITIALIZE FIREBASE
+        ================================================== */
 
         const firebaseReady =
             await initializePAPPRITOFirebase();
 
 
-        if(!firebaseReady){
+        if(firebaseReady){
+
+            console.log(
+                "✅ Reservation system ready."
+            );
+
+        }
+        else{
 
             console.error(
-                "❌ PAPPRITO Reservation Firebase is not ready."
+                "❌ Reservation system Firebase is not ready."
             );
 
         }
@@ -617,7 +648,7 @@ async function reserveTable(e){
 
 
     /* ======================================================
-       FIREBASE INITIALIZATION
+       FIREBASE
     ====================================================== */
 
     const firebaseReady =
@@ -755,52 +786,40 @@ async function reserveTable(e){
         const reservation = {
 
             reservationId:
-
                 reservationId,
 
             fullname:
-
                 fullname,
 
             mobile:
-
                 mobile,
 
             email:
-
                 email,
 
             branch:
-
                 branch,
 
             date:
-
                 date,
 
             time:
-
                 time,
 
             guests:
-
                 Number(guests),
 
             message:
-
                 message,
 
             status:
-
                 "Pending",
 
             createdAt:
-
                 new Date()
                     .toISOString(),
 
             timestamp:
-
                 firebase
                     .database
                     .ServerValue
@@ -830,9 +849,9 @@ async function reserveTable(e){
         );
 
 
-        /* ==============================================
-           SUCCESS
-        =============================================== */
+        /* ==================================================
+           SUCCESS MESSAGE
+        ================================================== */
 
         showReservationStatus(
             "success",
@@ -845,23 +864,23 @@ async function reserveTable(e){
         );
 
 
-        /* ==============================================
+        /* ==================================================
            RESET FORM
-        =============================================== */
+        ================================================== */
 
         bookingForm.reset();
 
 
-        /* ==============================================
+        /* ==================================================
            RESTORE DATE MINIMUM
-        =============================================== */
+        ================================================== */
 
         setMinimumReservationDate();
 
 
-        /* ==============================================
+        /* ==================================================
            SCROLL STATUS INTO VIEW
-        =============================================== */
+        ================================================== */
 
         if(statusBox){
 
@@ -886,34 +905,54 @@ async function reserveTable(e){
         );
 
 
-        /* ==============================================
-           FIREBASE ERROR HANDLING
-        =============================================== */
-
         let errorMessage =
             "We could not send your reservation. Please try again.";
 
 
+        /* ==================================================
+           FIREBASE PERMISSION ERROR
+        ================================================== */
+
         if(
             error &&
-            error.code ===
-            "PERMISSION_DENIED"
+            (
+                error.code ===
+                "PERMISSION_DENIED" ||
+                error.code ===
+                "permission-denied"
+            )
         ){
 
             errorMessage =
                 "Reservation could not be saved because Firebase permission was denied. Please contact PAPPRITO staff.";
 
         }
+
+
+        /* ==================================================
+           NETWORK ERROR
+        ================================================== */
+
         else if(
             error &&
-            error.code ===
-            "NETWORK_ERROR"
+            (
+                error.code ===
+                "NETWORK_ERROR" ||
+                error.code ===
+                "network-error"
+            )
         ){
 
             errorMessage =
                 "Network connection problem. Please check your internet connection and try again.";
 
         }
+
+
+        /* ==================================================
+           UNKNOWN ERROR
+        ================================================== */
+
         else if(
             error &&
             error.message
