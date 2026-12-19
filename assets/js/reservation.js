@@ -2,8 +2,213 @@
    PAPPRITO WEB V5
    File        : reservation.js
    Description : Reservation Module
-   Version     : 5.0.0
+   Version     : 5.1.0
 ========================================================== */
+
+
+/* ==========================================================
+   PAPPRITO FIREBASE CONFIG
+========================================================== */
+
+const PAPPRITO_FIREBASE_CONFIG = {
+
+    apiKey:
+        "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
+
+    authDomain:
+        "papprito-orders.firebaseapp.com",
+
+    databaseURL:
+        "https://papprito-orders-default-rtdb.firebaseio.com",
+
+    projectId:
+        "papprito-orders",
+
+    storageBucket:
+        "papprito-orders.firebasestorage.app",
+
+    messagingSenderId:
+        "831941801424",
+
+    appId:
+        "1:831941801424:web:40a99cdfb312dac2d275d5"
+
+};
+
+
+/* ==========================================================
+   FIREBASE SDK LOADER
+========================================================== */
+
+function loadFirebaseScript(src){
+
+    return new Promise(
+        function(resolve, reject){
+
+            const existingScript =
+                document.querySelector(
+                    `script[src="${src}"]`
+                );
+
+
+            if(existingScript){
+
+                existingScript.addEventListener(
+                    "load",
+                    resolve,
+                    {
+                        once: true
+                    }
+                );
+
+                existingScript.addEventListener(
+                    "error",
+                    reject,
+                    {
+                        once: true
+                    }
+                );
+
+
+                /*
+                 * If script is already loaded,
+                 * resolve immediately.
+                 */
+
+                if(
+                    typeof firebase !==
+                    "undefined"
+                ){
+
+                    resolve();
+
+                }
+
+                return;
+
+            }
+
+
+            const script =
+                document.createElement(
+                    "script"
+                );
+
+
+            script.src =
+                src;
+
+            script.async =
+                false;
+
+
+            script.onload =
+                function(){
+
+                    resolve();
+
+                };
+
+
+            script.onerror =
+                function(){
+
+                    reject(
+                        new Error(
+                            "Unable to load Firebase SDK: " +
+                            src
+                        )
+                    );
+
+                };
+
+
+            document.head.appendChild(
+                script
+            );
+
+        }
+    );
+
+}
+
+
+/* ==========================================================
+   INITIALIZE FIREBASE
+========================================================== */
+
+async function initializePAPPRITOFirebase(){
+
+    try{
+
+        /*
+         * Firebase App SDK
+         */
+
+        if(
+            typeof firebase ===
+            "undefined"
+        ){
+
+            await loadFirebaseScript(
+                "https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"
+            );
+
+        }
+
+
+        /*
+         * Firebase Realtime Database SDK
+         */
+
+        if(
+            typeof firebase.database !==
+            "function"
+        ){
+
+            await loadFirebaseScript(
+                "https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"
+            );
+
+        }
+
+
+        /*
+         * Initialize Firebase
+         */
+
+        if(
+            !firebase.apps ||
+            firebase.apps.length === 0
+        ){
+
+            firebase.initializeApp(
+                PAPPRITO_FIREBASE_CONFIG
+            );
+
+        }
+
+
+        console.log(
+            "✅ PAPPRITO Firebase Connected"
+        );
+
+
+        return true;
+
+    }catch(error){
+
+        console.error(
+            "❌ Firebase initialization error:",
+            error
+        );
+
+
+        return false;
+
+    }
+
+}
 
 
 /* ==========================================================
@@ -12,7 +217,7 @@
 
 document.addEventListener(
     "DOMContentLoaded",
-    function(){
+    async function(){
 
         const bookingForm =
             document.getElementById(
@@ -42,6 +247,23 @@ document.addEventListener(
             "submit",
             reserveTable
         );
+
+
+        /*
+         * Initialize Firebase when page loads.
+         */
+
+        const firebaseReady =
+            await initializePAPPRITOFirebase();
+
+
+        if(!firebaseReady){
+
+            console.error(
+                "❌ PAPPRITO Reservation Firebase is not ready."
+            );
+
+        }
 
     }
 );
@@ -362,6 +584,24 @@ async function reserveTable(e){
     );
 
 
+    if(
+        Number.isNaN(
+            selectedDate.getTime()
+        )
+    ){
+
+        showReservationStatus(
+            "error",
+            "Please select a valid reservation date."
+        );
+
+        dateInput?.focus();
+
+        return;
+
+    }
+
+
     if(selectedDate < today){
 
         showReservationStatus(
@@ -377,8 +617,24 @@ async function reserveTable(e){
 
 
     /* ======================================================
-       FIREBASE CHECK
+       FIREBASE INITIALIZATION
     ====================================================== */
+
+    const firebaseReady =
+        await initializePAPPRITOFirebase();
+
+
+    if(!firebaseReady){
+
+        showReservationStatus(
+            "error",
+            "Reservation system is currently unavailable. Please refresh the page and try again."
+        );
+
+        return;
+
+    }
+
 
     if(
         typeof firebase ===
@@ -418,6 +674,25 @@ async function reserveTable(e){
     }
 
 
+    if(
+        typeof firebase.database !==
+        "function"
+    ){
+
+        showReservationStatus(
+            "error",
+            "Realtime Database is currently unavailable."
+        );
+
+        console.error(
+            "Firebase Realtime Database SDK is not loaded."
+        );
+
+        return;
+
+    }
+
+
     /* ======================================================
        BUTTON LOADING
     ====================================================== */
@@ -447,90 +722,111 @@ async function reserveTable(e){
     }
 
 
-    /* ======================================================
-       RESERVATION ID
-    ====================================================== */
-
-    const reservationRef =
-        firebase
-            .database()
-            .ref("reservations")
-            .push();
-
-
-    const reservationId =
-        reservationRef.key;
-
-
-    /* ======================================================
-       RESERVATION OBJECT
-    ====================================================== */
-
-    const reservation = {
-
-        reservationId:
-
-            reservationId,
-
-        fullname:
-
-            fullname,
-
-        mobile:
-
-            mobile,
-
-        email:
-
-            email,
-
-        branch:
-
-            branch,
-
-        date:
-
-            date,
-
-        time:
-
-            time,
-
-        guests:
-
-            Number(guests),
-
-        message:
-
-            message,
-
-        status:
-
-            "Pending",
-
-        createdAt:
-
-            new Date()
-                .toISOString(),
-
-        timestamp:
-
-            firebase
-                .database
-                .ServerValue
-                .TIMESTAMP
-
-    };
-
-
-    /* ======================================================
-       SAVE TO FIREBASE
-    ====================================================== */
-
     try{
+
+        /* ==================================================
+           RESERVATION REFERENCE
+        ================================================== */
+
+        const reservationRef =
+            firebase
+                .database()
+                .ref("reservations")
+                .push();
+
+
+        const reservationId =
+            reservationRef.key;
+
+
+        if(!reservationId){
+
+            throw new Error(
+                "Unable to generate reservation ID."
+            );
+
+        }
+
+
+        /* ==================================================
+           RESERVATION OBJECT
+        ================================================== */
+
+        const reservation = {
+
+            reservationId:
+
+                reservationId,
+
+            fullname:
+
+                fullname,
+
+            mobile:
+
+                mobile,
+
+            email:
+
+                email,
+
+            branch:
+
+                branch,
+
+            date:
+
+                date,
+
+            time:
+
+                time,
+
+            guests:
+
+                Number(guests),
+
+            message:
+
+                message,
+
+            status:
+
+                "Pending",
+
+            createdAt:
+
+                new Date()
+                    .toISOString(),
+
+            timestamp:
+
+                firebase
+                    .database
+                    .ServerValue
+                    .TIMESTAMP
+
+        };
+
+
+        console.log(
+            "📤 Sending reservation:",
+            reservation
+        );
+
+
+        /* ==================================================
+           SAVE TO FIREBASE
+        ================================================== */
 
         await reservationRef.set(
             reservation
+        );
+
+
+        console.log(
+            "✅ Reservation saved:",
+            reservationId
         );
 
 
@@ -585,14 +881,55 @@ async function reserveTable(e){
     }catch(error){
 
         console.error(
-            "Reservation save error:",
+            "❌ Reservation save error:",
             error
         );
 
 
+        /* ==============================================
+           FIREBASE ERROR HANDLING
+        =============================================== */
+
+        let errorMessage =
+            "We could not send your reservation. Please try again.";
+
+
+        if(
+            error &&
+            error.code ===
+            "PERMISSION_DENIED"
+        ){
+
+            errorMessage =
+                "Reservation could not be saved because Firebase permission was denied. Please contact PAPPRITO staff.";
+
+        }
+        else if(
+            error &&
+            error.code ===
+            "NETWORK_ERROR"
+        ){
+
+            errorMessage =
+                "Network connection problem. Please check your internet connection and try again.";
+
+        }
+        else if(
+            error &&
+            error.message
+        ){
+
+            console.error(
+                "Firebase error message:",
+                error.message
+            );
+
+        }
+
+
         showReservationStatus(
             "error",
-            "We could not send your reservation. Please try again."
+            errorMessage
         );
 
     }
