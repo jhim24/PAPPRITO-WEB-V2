@@ -2,7 +2,7 @@
    PAPPRITO WEB V5
    File        : reservation.js
    Description : Reservation Module
-   Version     : 5.2.0
+   Version     : 6.0.0
 ========================================================== */
 
 
@@ -44,7 +44,7 @@ document.addEventListener(
 
 
         /* ==================================================
-           FORM SUBMIT
+           SUBMIT EVENT
         ================================================== */
 
         bookingForm.addEventListener(
@@ -54,20 +54,20 @@ document.addEventListener(
 
 
         /* ==================================================
-           CHECK FIREBASE
+           FIREBASE CHECK
         ================================================== */
 
-        checkFirebaseConnection();
+        checkFirebase();
 
     }
 );
 
 
 /* ==========================================================
-   CHECK FIREBASE CONNECTION
+   FIREBASE CHECK
 ========================================================== */
 
-function checkFirebaseConnection(){
+function checkFirebase(){
 
     console.log(
         "=========================================="
@@ -82,9 +82,9 @@ function checkFirebaseConnection(){
     );
 
 
-    /*
-     * Check Firebase SDK
-     */
+    /* ======================================================
+       CHECK FIREBASE SDK
+    ====================================================== */
 
     if(
         typeof firebase ===
@@ -92,7 +92,7 @@ function checkFirebaseConnection(){
     ){
 
         console.error(
-            "❌ Firebase SDK is NOT loaded."
+            "❌ Firebase SDK is not loaded."
         );
 
         return false;
@@ -105,9 +105,9 @@ function checkFirebaseConnection(){
     );
 
 
-    /*
-     * Check Firebase App
-     */
+    /* ======================================================
+       CHECK FIREBASE APP
+    ====================================================== */
 
     if(
         !firebase.apps ||
@@ -115,7 +115,7 @@ function checkFirebaseConnection(){
     ){
 
         console.error(
-            "❌ Firebase App is NOT initialized."
+            "❌ Firebase App is not initialized."
         );
 
         return false;
@@ -128,9 +128,32 @@ function checkFirebaseConnection(){
     );
 
 
-    /*
-     * Display Firebase configuration
-     */
+    /* ======================================================
+       CHECK DATABASE SDK
+    ====================================================== */
+
+    if(
+        typeof firebase.database !==
+        "function"
+    ){
+
+        console.error(
+            "❌ Firebase Realtime Database SDK is not loaded."
+        );
+
+        return false;
+
+    }
+
+
+    console.log(
+        "✅ Firebase Realtime Database SDK loaded."
+    );
+
+
+    /* ======================================================
+       SHOW FIREBASE INFORMATION
+    ====================================================== */
 
     try{
 
@@ -145,15 +168,15 @@ function checkFirebaseConnection(){
 
 
         console.log(
-            "🌐 Firebase Database URL:",
+            "🌐 Firebase Database:",
             app.options.databaseURL
         );
 
-
-    }catch(error){
+    }
+    catch(error){
 
         console.error(
-            "❌ Could not read Firebase App:",
+            "❌ Unable to read Firebase configuration:",
             error
         );
 
@@ -162,47 +185,15 @@ function checkFirebaseConnection(){
     }
 
 
-    /*
-     * Check Realtime Database SDK
-     */
-
-    if(
-        typeof firebase.database !==
-        "function"
-    ){
-
-        console.error(
-            "❌ Firebase Realtime Database SDK is NOT loaded."
-        );
-
-        return false;
-
-    }
-
-
-    console.log(
-        "✅ Firebase Realtime Database SDK loaded."
-    );
-
-
-    /*
-     * Get database
-     */
+    /* ======================================================
+       CHECK REALTIME CONNECTION
+    ====================================================== */
 
     try{
 
         const database =
             firebase.database();
 
-
-        console.log(
-            "✅ Firebase Database object created."
-        );
-
-
-        /*
-         * Check actual connection status
-         */
 
         const connectedRef =
             database.ref(
@@ -220,14 +211,14 @@ function checkFirebaseConnection(){
                 ){
 
                     console.log(
-                        "🟢 Firebase Realtime Database CONNECTED"
+                        "🟢 PAPPRITO Firebase Database CONNECTED"
                     );
 
                 }
                 else{
 
                     console.warn(
-                        "🟡 Firebase Realtime Database is OFFLINE."
+                        "🟡 PAPPRITO Firebase Database OFFLINE"
                     );
 
                 }
@@ -238,10 +229,11 @@ function checkFirebaseConnection(){
 
         return true;
 
-    }catch(error){
+    }
+    catch(error){
 
         console.error(
-            "❌ Firebase Database error:",
+            "❌ Firebase connection check failed:",
             error
         );
 
@@ -317,7 +309,7 @@ async function reserveTable(e){
     );
 
     console.log(
-        "📤 PAPPRITO RESERVATION SUBMIT"
+        "📤 PAPPRITO RESERVATION SUBMISSION"
     );
 
     console.log(
@@ -338,12 +330,6 @@ async function reserveTable(e){
     const sendButton =
         document.getElementById(
             "sendReservationBtn"
-        );
-
-
-    const statusBox =
-        document.getElementById(
-            "reservationStatus"
         );
 
 
@@ -402,7 +388,7 @@ async function reserveTable(e){
 
 
     /* ======================================================
-       GET VALUES
+       GET FORM VALUES
     ====================================================== */
 
     const fullname =
@@ -441,6 +427,22 @@ async function reserveTable(e){
             : "";
 
 
+    /*
+     * Keep guests as STRING.
+     *
+     * This is important because:
+     *
+     * Number("13+") = NaN
+     *
+     * We want Firebase to store:
+     *
+     * "1"
+     * "2"
+     * ...
+     * "12"
+     * "13+"
+     */
+
     const guests =
         guestsInput
             ? guestsInput.value
@@ -454,7 +456,7 @@ async function reserveTable(e){
 
 
     /* ======================================================
-       VALIDATION
+       BASIC VALIDATION
     ====================================================== */
 
     if(fullname === ""){
@@ -559,7 +561,7 @@ async function reserveTable(e){
 
 
     /* ======================================================
-       CHECK DATE
+       VALIDATE DATE
     ====================================================== */
 
     const selectedDate =
@@ -613,7 +615,7 @@ async function reserveTable(e){
 
 
     /* ======================================================
-       FIREBASE CHECK
+       FIREBASE VALIDATION
     ====================================================== */
 
     if(
@@ -628,7 +630,7 @@ async function reserveTable(e){
 
         showReservationStatus(
             "error",
-            "Firebase could not be loaded. Please refresh the page and try again."
+            "Reservation system is unavailable. Please refresh the page and try again."
         );
 
 
@@ -643,13 +645,13 @@ async function reserveTable(e){
     ){
 
         console.error(
-            "❌ Firebase has not been initialized."
+            "❌ Firebase App is not initialized."
         );
 
 
         showReservationStatus(
             "error",
-            "Firebase is not initialized. Please refresh the page and try again."
+            "Reservation system is not connected. Please refresh the page and try again."
         );
 
 
@@ -670,7 +672,7 @@ async function reserveTable(e){
 
         showReservationStatus(
             "error",
-            "Firebase Realtime Database is not available."
+            "Reservation database is unavailable. Please try again later."
         );
 
 
@@ -680,7 +682,7 @@ async function reserveTable(e){
 
 
     /* ======================================================
-       BUTTON LOADING
+       DISABLE BUTTON
     ====================================================== */
 
     const originalButtonHTML =
@@ -708,24 +710,24 @@ async function reserveTable(e){
     }
 
 
-    try{
+    /* ======================================================
+       FIREBASE WRITE
+    ====================================================== */
 
-        /* ==================================================
-           DATABASE
-        ================================================== */
+    try{
 
         const database =
             firebase.database();
 
 
         console.log(
-            "📡 Database URL:",
+            "📡 Firebase Database:",
             firebase.app().options.databaseURL
         );
 
 
         /* ==================================================
-           RESERVATION REFERENCE
+           CREATE RESERVATION REFERENCE
         ================================================== */
 
         const reservationRef =
@@ -738,12 +740,6 @@ async function reserveTable(e){
             reservationRef.key;
 
 
-        console.log(
-            "🆔 Reservation ID:",
-            reservationId
-        );
-
-
         if(!reservationId){
 
             throw new Error(
@@ -751,6 +747,12 @@ async function reserveTable(e){
             );
 
         }
+
+
+        console.log(
+            "🆔 Reservation ID:",
+            reservationId
+        );
 
 
         /* ==================================================
@@ -781,7 +783,7 @@ async function reserveTable(e){
                 time,
 
             guests:
-                Number(guests),
+                guests,
 
             message:
                 message,
@@ -803,17 +805,17 @@ async function reserveTable(e){
 
 
         console.log(
-            "📦 Reservation data:",
+            "📦 Reservation:",
             reservation
         );
 
 
         /* ==================================================
-           WRITE TO FIREBASE
+           WRITE
         ================================================== */
 
         console.log(
-            "📤 Writing to:",
+            "📤 Saving to:",
             "reservations/" + reservationId
         );
 
@@ -823,30 +825,35 @@ async function reserveTable(e){
         );
 
 
-        console.log(
-            "=========================================="
-        );
-
-        console.log(
-            "✅ RESERVATION SAVED SUCCESSFULLY"
-        );
-
-        console.log(
-            "=========================================="
-        );
-
-
         /* ==================================================
            SUCCESS
         ================================================== */
 
+        console.log(
+            "=========================================="
+        );
+
+        console.log(
+            "✅ RESERVATION SAVED"
+        );
+
+        console.log(
+            "📍 Firebase Path:",
+            "reservations/" + reservationId
+        );
+
+        console.log(
+            "=========================================="
+        );
+
+
         showReservationStatus(
             "success",
             `
-            <strong>Reservation Request Sent!</strong><br>
-            Thank you, ${escapeHTML(fullname)}.
-            Your reservation request has been received.
-            Our staff will contact you to confirm your booking.
+                <strong>Reservation Request Sent!</strong><br>
+                Thank you, ${escapeHTML(fullname)}.
+                Your reservation request has been received.
+                Our staff will contact you to confirm your booking.
             `
         );
 
@@ -862,8 +869,14 @@ async function reserveTable(e){
 
 
         /* ==================================================
-           SCROLL STATUS
+           SCROLL TO STATUS
         ================================================== */
+
+        const statusBox =
+            document.getElementById(
+                "reservationStatus"
+            );
+
 
         if(statusBox){
 
@@ -879,15 +892,15 @@ async function reserveTable(e){
 
         }
 
-
-    }catch(error){
+    }
+    catch(error){
 
         console.error(
             "=========================================="
         );
 
         console.error(
-            "❌ RESERVATION FIREBASE ERROR"
+            "❌ RESERVATION SAVE FAILED"
         );
 
         console.error(
@@ -910,30 +923,40 @@ async function reserveTable(e){
 
 
         let errorMessage =
-            "We could not send your reservation.";
+            "We could not send your reservation. Please try again.";
 
+
+        /* ==================================================
+           PERMISSION ERROR
+        ================================================== */
 
         if(
             error &&
             (
                 error.code ===
                 "PERMISSION_DENIED" ||
+
                 error.code ===
                 "permission-denied"
             )
         ){
 
             errorMessage =
-                "Firebase permission was denied. Please check the Realtime Database Rules.";
+                "Firebase permission was denied. Please check your Realtime Database Rules.";
 
         }
 
+
+        /* ==================================================
+           NETWORK ERROR
+        ================================================== */
 
         else if(
             error &&
             (
                 error.code ===
                 "NETWORK_ERROR" ||
+
                 error.code ===
                 "network-error"
             )
@@ -944,6 +967,10 @@ async function reserveTable(e){
 
         }
 
+
+        /* ==================================================
+           OTHER FIREBASE ERROR
+        ================================================== */
 
         else if(
             error &&
@@ -965,19 +992,21 @@ async function reserveTable(e){
         );
 
     }
+    finally{
 
+        /* ==================================================
+           RESTORE BUTTON
+        ================================================== */
 
-    /* ======================================================
-       RESTORE BUTTON
-    ====================================================== */
+        if(sendButton){
 
-    if(sendButton){
+            sendButton.disabled =
+                false;
 
-        sendButton.disabled =
-            false;
+            sendButton.innerHTML =
+                originalButtonHTML;
 
-        sendButton.innerHTML =
-            originalButtonHTML;
+        }
 
     }
 
@@ -1024,6 +1053,16 @@ function showReservationStatus(
 
     statusBox.style.display =
         "block";
+
+
+    /* ======================================================
+       ACCESSIBILITY
+    ====================================================== */
+
+    statusBox.setAttribute(
+        "role",
+        "alert"
+    );
 
 }
 
