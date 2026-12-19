@@ -4,7 +4,7 @@
      PAPPRITO WEB V5
      File        : reservation.html
      Description : Table Reservation
-     Version     : 5.0.0
+     Version     : 5.1.0
 ========================================================== -->
 
 <html lang="en">
@@ -347,7 +347,6 @@
 
                     <div class="form-row">
 
-
                         <div class="form-group">
 
                             <label for="date">
@@ -384,7 +383,6 @@
                                 required>
 
                         </div>
-
 
                     </div>
 
@@ -618,7 +616,6 @@
 
                     <ul class="info-list">
 
-
                         <li>
 
                             <i class="fa-solid fa-location-dot"></i>
@@ -696,7 +693,6 @@
 
                         </li>
 
-
                     </ul>
 
                 </div>
@@ -752,7 +748,6 @@
 
                     </div>
 
-
                 </div>
 
 
@@ -783,7 +778,6 @@
 
             </div>
 
-
         </div>
 
     </div>
@@ -798,7 +792,6 @@
 <section id="reservation-map">
 
     <div class="container">
-
 
         <div class="section-title">
 
@@ -834,7 +827,6 @@
 
         </div>
 
-
     </div>
 
 </section>
@@ -847,7 +839,6 @@
 <section id="reservation-faq">
 
     <div class="container">
-
 
         <div class="section-title">
 
@@ -870,7 +861,6 @@
 
 
         <div class="faq-grid">
-
 
             <div class="faq-card">
 
@@ -952,7 +942,6 @@
 
             </div>
 
-
         </div>
 
     </div>
@@ -1009,6 +998,87 @@
 ========================================================== -->
 
 <script src="../assets/js/main.js"></script>
+
+
+<!-- ==========================================================
+     FIREBASE V8
+========================================================== -->
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+
+<!-- ==========================================================
+     PAPPRITO FIREBASE CONFIG
+========================================================== -->
+
+<script>
+
+    const firebaseConfig = {
+
+        apiKey:
+            "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
+
+        authDomain:
+            "papprito-orders.firebaseapp.com",
+
+        databaseURL:
+            "https://papprito-orders-default-rtdb.firebaseio.com",
+
+        projectId:
+            "papprito-orders",
+
+        storageBucket:
+            "papprito-orders.firebasestorage.app",
+
+        messagingSenderId:
+            "831941801424",
+
+        appId:
+            "1:831941801424:web:40a99cdfb312dac2d275d5"
+
+    };
+
+
+    /* ======================================================
+       INITIALIZE FIREBASE
+    ====================================================== */
+
+    if(
+        !firebase.apps.length
+    ){
+
+        firebase.initializeApp(
+            firebaseConfig
+        );
+
+    }
+
+
+    /* ======================================================
+       DATABASE CONNECTION
+    ====================================================== */
+
+    const pappritoDB =
+        firebase.database();
+
+
+    console.log(
+        "✅ PAPPRITO Firebase Connected"
+    );
+
+    console.log(
+        "📡 Database:",
+        firebase.app().options.databaseURL
+    );
+
+</script>
+
+
+<!-- ==========================================================
+     RESERVATION MODULE
+========================================================== -->
 
 <script src="../assets/js/reservation.js"></script>
 
