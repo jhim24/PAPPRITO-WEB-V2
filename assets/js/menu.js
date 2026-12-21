@@ -2,15 +2,19 @@
    PAPPRITO WEBSITE
    MENU SYSTEM
    FINAL VERSION
+   UPDATED
    PART 1 — CORE + FIREBASE
 ========================================================== */
+
+"use strict";
+
 
 let menuCategories = [];
 let menuProducts = [];
 let selectedCategory = "all";
 
 let selectedProduct = null;
-let selectedQuantity = 0;
+let selectedQuantity = 1;
 
 let menuCart = [];
 let menuSearchValue = "";
@@ -56,8 +60,7 @@ async function startMenu(){
         await waitForDatabase();
 
         /*
-         * IMPORTANT:
-         * PRODUCTS FIRST.
+         * PRODUCTS FIRST
          * Categories must never block products.
          */
 
@@ -220,7 +223,9 @@ function getMenuProductImage(
         ).trim() !== ""
     ){
 
-        return product.image;
+        return String(
+            product.image
+        ).trim();
 
     }
 
@@ -569,6 +574,23 @@ function initializeCategoryEvents(){
     }
 
 
+    /*
+     * Prevent duplicate listener
+     */
+
+    if(
+        wrapper.dataset.eventsInitialized === "true"
+    ){
+
+        return;
+
+    }
+
+
+    wrapper.dataset.eventsInitialized =
+        "true";
+
+
     wrapper.addEventListener(
         "click",
         function(event){
@@ -661,8 +683,13 @@ function initializeCategoryScroll(){
 
     if(
         wrapper &&
-        left
+        left &&
+        left.dataset.eventsInitialized !== "true"
     ){
+
+        left.dataset.eventsInitialized =
+            "true";
+
 
         left.addEventListener(
             "click",
@@ -681,8 +708,13 @@ function initializeCategoryScroll(){
 
     if(
         wrapper &&
-        right
+        right &&
+        right.dataset.eventsInitialized !== "true"
     ){
+
+        right.dataset.eventsInitialized =
+            "true";
+
 
         right.addEventListener(
             "click",
@@ -750,16 +782,6 @@ async function loadMenuProducts(){
                 child.key;
 
 
-            /*
-             * Product Master can use:
-             *
-             * category
-             *
-             * Older menu data can use:
-             *
-             * categoryName
-             */
-
             product.categoryName =
                 product.categoryName ||
                 product.category ||
@@ -773,10 +795,6 @@ async function loadMenuProducts(){
                 .trim()
                 .toLowerCase();
 
-
-            /*
-             * Active product.
-             */
 
             const active =
                 status === "active" ||
@@ -1119,6 +1137,19 @@ function initializeProductEvents(){
     }
 
 
+    if(
+        container.dataset.eventsInitialized === "true"
+    ){
+
+        return;
+
+    }
+
+
+    container.dataset.eventsInitialized =
+        "true";
+
+
     container.addEventListener(
         "click",
         function(event){
@@ -1271,64 +1302,84 @@ function initializeMenuSearch(){
 
     if(input){
 
-        input.addEventListener(
-            "input",
-            function(){
+        if(
+            input.dataset.eventsInitialized !== "true"
+        ){
 
-                menuSearchValue =
-                    input.value;
-
-
-                renderMenuProducts();
+            input.dataset.eventsInitialized =
+                "true";
 
 
-                if(clearButton){
+            input.addEventListener(
+                "input",
+                function(){
 
-                    clearButton.classList.toggle(
-                        "show",
-                        input.value.trim() !== ""
-                    );
+                    menuSearchValue =
+                        input.value;
+
+
+                    renderMenuProducts();
+
+
+                    if(clearButton){
+
+                        clearButton.classList.toggle(
+                            "show",
+                            input.value.trim() !== ""
+                        );
+
+                    }
 
                 }
+            );
 
-            }
-        );
+        }
 
     }
 
 
     if(clearButton){
 
-        clearButton.addEventListener(
-            "click",
-            function(){
+        if(
+            clearButton.dataset.eventsInitialized !== "true"
+        ){
 
-                if(input){
+            clearButton.dataset.eventsInitialized =
+                "true";
 
-                    input.value = "";
+
+            clearButton.addEventListener(
+                "click",
+                function(){
+
+                    if(input){
+
+                        input.value = "";
+
+                    }
+
+
+                    menuSearchValue = "";
+
+
+                    clearButton.classList.remove(
+                        "show"
+                    );
+
+
+                    renderMenuProducts();
+
+
+                    if(input){
+
+                        input.focus();
+
+                    }
 
                 }
+            );
 
-
-                menuSearchValue = "";
-
-
-                clearButton.classList.remove(
-                    "show"
-                );
-
-
-                renderMenuProducts();
-
-
-                if(input){
-
-                    input.focus();
-
-                }
-
-            }
-        );
+        }
 
     }
 
@@ -1464,10 +1515,20 @@ function initializeResetButton(){
 
     if(button){
 
-        button.addEventListener(
-            "click",
-            resetMenu
-        );
+        if(
+            button.dataset.eventsInitialized !== "true"
+        ){
+
+            button.dataset.eventsInitialized =
+                "true";
+
+
+            button.addEventListener(
+                "click",
+                resetMenu
+            );
+
+        }
 
     }
 
@@ -1518,9 +1579,7 @@ function resetMenu(){
 
     updateActiveCategory();
 
-
     renderMenuProducts();
-
 
     updateMenuResultCount();
 
@@ -1571,8 +1630,17 @@ function openProductModal(
         product;
 
 
+    /*
+     * IMPORTANT FIX
+     *
+     * Original:
+     * selectedQuantity = 0;
+     *
+     * Modal starts at 1.
+     */
+
     selectedQuantity =
-        0;
+        1;
 
 
     const modal =
@@ -1738,7 +1806,7 @@ function closeProductModal(){
 
 
     selectedQuantity =
-        0;
+        1;
 
 }
 
@@ -1756,13 +1824,13 @@ function updateModalTotal(){
     }
 
 
-    const quantity =
+    const quantityElement =
         document.getElementById(
             "modalQty"
         );
 
 
-    const total =
+    const totalElement =
         document.getElementById(
             "modalTotalPrice"
         );
@@ -1775,22 +1843,35 @@ function updateModalTotal(){
         );
 
 
+    const quantity =
+        Math.max(
+            1,
+            Number(
+                selectedQuantity || 1
+            )
+        );
+
+
+    selectedQuantity =
+        quantity;
+
+
     const calculated =
         price *
-        selectedQuantity;
+        quantity;
 
 
-    if(quantity){
+    if(quantityElement){
 
-        quantity.textContent =
-            selectedQuantity;
+        quantityElement.textContent =
+            quantity;
 
     }
 
 
-    if(total){
+    if(totalElement){
 
-        total.textContent =
+        totalElement.textContent =
             formatMenuPrice(
                 calculated
             );
@@ -1814,7 +1895,7 @@ function decreaseModalQuantity(){
 
 
     if(
-        selectedQuantity > 0
+        selectedQuantity > 1
     ){
 
         selectedQuantity--;
@@ -1840,6 +1921,15 @@ function increaseModalQuantity(){
     }
 
 
+    selectedQuantity =
+        Math.max(
+            1,
+            Number(
+                selectedQuantity || 1
+            )
+        );
+
+
     selectedQuantity++;
 
 
@@ -1861,9 +1951,18 @@ function addSelectedProductToCart(){
     }
 
 
+    const quantity =
+        Math.max(
+            1,
+            Number(
+                selectedQuantity || 1
+            )
+        );
+
+
     addProductToCart(
         selectedProduct,
-        selectedQuantity
+        quantity
     );
 
 
@@ -1874,7 +1973,6 @@ function addSelectedProductToCart(){
 
 
     closeProductModal();
-
 
     openCart();
 
@@ -1919,50 +2017,100 @@ function initializeProductModalEvents(){
 
     if(closeButton){
 
-        closeButton.addEventListener(
-            "click",
-            closeProductModal
-        );
+        if(
+            closeButton.dataset.eventsInitialized !== "true"
+        ){
+
+            closeButton.dataset.eventsInitialized =
+                "true";
+
+
+            closeButton.addEventListener(
+                "click",
+                closeProductModal
+            );
+
+        }
 
     }
 
 
     if(backdrop){
 
-        backdrop.addEventListener(
-            "click",
-            closeProductModal
-        );
+        if(
+            backdrop.dataset.eventsInitialized !== "true"
+        ){
+
+            backdrop.dataset.eventsInitialized =
+                "true";
+
+
+            backdrop.addEventListener(
+                "click",
+                closeProductModal
+            );
+
+        }
 
     }
 
 
     if(minusButton){
 
-        minusButton.addEventListener(
-            "click",
-            decreaseModalQuantity
-        );
+        if(
+            minusButton.dataset.eventsInitialized !== "true"
+        ){
+
+            minusButton.dataset.eventsInitialized =
+                "true";
+
+
+            minusButton.addEventListener(
+                "click",
+                decreaseModalQuantity
+            );
+
+        }
 
     }
 
 
     if(plusButton){
 
-        plusButton.addEventListener(
-            "click",
-            increaseModalQuantity
-        );
+        if(
+            plusButton.dataset.eventsInitialized !== "true"
+        ){
+
+            plusButton.dataset.eventsInitialized =
+                "true";
+
+
+            plusButton.addEventListener(
+                "click",
+                increaseModalQuantity
+            );
+
+        }
 
     }
 
 
     if(orderButton){
 
-        orderButton.addEventListener(
-            "click",
-            addSelectedProductToCart
-        );
+        if(
+            orderButton.dataset.eventsInitialized !== "true"
+        ){
+
+            orderButton.dataset.eventsInitialized =
+                "true";
+
+
+            orderButton.addEventListener(
+                "click",
+                addSelectedProductToCart
+            );
+
+        }
 
     }
 
@@ -1974,6 +2122,19 @@ function initializeProductModalEvents(){
 ========================================================== */
 
 function initializeModalKeyboard(){
+
+    if(
+        document.body.dataset.modalKeyboardInitialized === "true"
+    ){
+
+        return;
+
+    }
+
+
+    document.body.dataset.modalKeyboardInitialized =
+        "true";
+
 
     document.addEventListener(
         "keydown",
@@ -2248,7 +2409,6 @@ function addProductToCart(
 
     saveCart();
 
-
     updateCartUI();
 
 }
@@ -2284,7 +2444,6 @@ function increaseCartItem(
 
 
     saveCart();
-
 
     updateCartUI();
 
@@ -2329,9 +2488,7 @@ function decreaseCartItem(
 
     item.quantity--;
 
-
     saveCart();
-
 
     updateCartUI();
 
@@ -2363,7 +2520,6 @@ function removeFromCart(
 
     saveCart();
 
-
     updateCartUI();
 
 }
@@ -2377,9 +2533,7 @@ function clearCart(){
 
     menuCart = [];
 
-
     saveCart();
-
 
     updateCartUI();
 
@@ -2977,62 +3131,102 @@ function initializeCartEvents(){
 
     if(viewCart){
 
-        viewCart.addEventListener(
-            "click",
-            function(event){
+        if(
+            viewCart.dataset.eventsInitialized !== "true"
+        ){
 
-                event.preventDefault();
+            viewCart.dataset.eventsInitialized =
+                "true";
 
-                event.stopPropagation();
 
-                openCart();
+            viewCart.addEventListener(
+                "click",
+                function(event){
 
-            }
-        );
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+                    openCart();
+
+                }
+            );
+
+        }
 
     }
 
 
     if(closeButton){
 
-        closeButton.addEventListener(
-            "click",
-            function(event){
+        if(
+            closeButton.dataset.eventsInitialized !== "true"
+        ){
 
-                event.preventDefault();
+            closeButton.dataset.eventsInitialized =
+                "true";
 
-                closeCart();
 
-            }
-        );
+            closeButton.addEventListener(
+                "click",
+                function(event){
+
+                    event.preventDefault();
+
+                    closeCart();
+
+                }
+            );
+
+        }
 
     }
 
 
     if(overlay){
 
-        overlay.addEventListener(
-            "click",
-            closeCart
-        );
+        if(
+            overlay.dataset.eventsInitialized !== "true"
+        ){
+
+            overlay.dataset.eventsInitialized =
+                "true";
+
+
+            overlay.addEventListener(
+                "click",
+                closeCart
+            );
+
+        }
 
     }
 
 
     if(startOrdering){
 
-        startOrdering.addEventListener(
-            "click",
-            function(event){
+        if(
+            startOrdering.dataset.eventsInitialized !== "true"
+        ){
 
-                event.preventDefault();
+            startOrdering.dataset.eventsInitialized =
+                "true";
 
-                closeCart();
 
-                scrollToProducts();
+            startOrdering.addEventListener(
+                "click",
+                function(event){
 
-            }
-        );
+                    event.preventDefault();
+
+                    closeCart();
+
+                    scrollToProducts();
+
+                }
+            );
+
+        }
 
     }
 
@@ -3040,13 +3234,7 @@ function initializeCartEvents(){
 
 
 /* ==========================================================
-   PART 8 — CHECKOUT + EVENTS
-========================================================== */
-
-
-/* ==========================================================
-   CHECKOUT
-   Menu Cart → checkout.html
+   PART 8 — CHECKOUT
 ========================================================== */
 
 function initializeCheckout(){
@@ -3064,16 +3252,29 @@ function initializeCheckout(){
     }
 
 
+    /*
+     * Prevent duplicate listener.
+     */
+
+    if(
+        button.dataset.eventsInitialized === "true"
+    ){
+
+        return;
+
+    }
+
+
+    button.dataset.eventsInitialized =
+        "true";
+
+
     button.addEventListener(
         "click",
         function(event){
 
             event.preventDefault();
 
-
-            /* ------------------------------------------
-               CHECK CART
-            ------------------------------------------ */
 
             if(
                 menuCart.length === 0
@@ -3088,10 +3289,6 @@ function initializeCheckout(){
             }
 
 
-            /* ------------------------------------------
-               SAVE LATEST CART
-            ------------------------------------------ */
-
             saveCart();
 
 
@@ -3101,9 +3298,10 @@ function initializeCheckout(){
             );
 
 
-            /* ------------------------------------------
-               GO TO CHECKOUT
-            ------------------------------------------ */
+            /*
+             * menu.html and checkout.html
+             * are both inside /pages/
+             */
 
             window.location.href =
                 "checkout.html";
@@ -3119,6 +3317,19 @@ function initializeCheckout(){
 ========================================================== */
 
 function initializeKeyboard(){
+
+    if(
+        document.body.dataset.keyboardInitialized === "true"
+    ){
+
+        return;
+
+    }
+
+
+    document.body.dataset.keyboardInitialized =
+        "true";
+
 
     document.addEventListener(
         "keydown",
@@ -3410,11 +3621,6 @@ function initializeMenuEvents(){
    PART 9 — FINAL GLOBAL API
 ========================================================== */
 
-
-/* ==========================================================
-   GLOBAL FUNCTIONS
-========================================================== */
-
 window.openProductModal =
     openProductModal;
 
@@ -3482,7 +3688,7 @@ window.resetMenu =
 window.PAPPRITO_MENU = {
 
     version:
-        "FINAL",
+        "FINAL UPDATED",
 
     products:
         function(){
@@ -3538,7 +3744,7 @@ console.log(
 );
 
 console.log(
-    "PAPPRITO MENU FINAL"
+    "PAPPRITO MENU FINAL UPDATED"
 );
 
 console.log(
