@@ -13,16 +13,23 @@
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
 
     <!-- Main CSS -->
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link
+        rel="stylesheet"
+        href="../assets/css/style.css"
+    >
 
     <!-- Checkout CSS -->
-    <link rel="stylesheet" href="../assets/css/checkout.css">
+    <link
+        rel="stylesheet"
+        href="../assets/css/checkout.css"
+    >
 </head>
 
 <body>
@@ -31,9 +38,13 @@
          HEADER
     =============================== -->
     <header class="checkout-header">
+
         <div class="checkout-header-inner">
 
-            <a href="menu.html" class="back-menu-btn">
+            <a
+                href="menu.html"
+                class="back-menu-btn"
+            >
                 <span>←</span>
                 <span>Back to Menu</span>
             </a>
@@ -43,6 +54,7 @@
             </div>
 
         </div>
+
     </header>
 
 
@@ -53,14 +65,28 @@
 
         <div class="checkout-container">
 
-            <!-- PAGE TITLE -->
+
+            <!-- ==============================
+                 PAGE TITLE
+            =============================== -->
             <div class="checkout-title">
-                <span class="title-icon">🛒</span>
+
+                <span class="title-icon">
+                    🛒
+                </span>
 
                 <div>
-                    <h1>Checkout</h1>
-                    <p>Complete your order details</p>
+
+                    <h1>
+                        Checkout
+                    </h1>
+
+                    <p>
+                        Complete your order details
+                    </p>
+
                 </div>
+
             </div>
 
 
@@ -69,22 +95,42 @@
             =============================== -->
             <section class="checkout-form-section">
 
-                <!-- CUSTOMER INFORMATION -->
+
+                <!-- ==============================
+                     CUSTOMER INFORMATION
+                =============================== -->
                 <div class="checkout-card">
 
                     <div class="card-title">
-                        <span>👤</span>
+
+                        <span>
+                            👤
+                        </span>
+
                         <div>
-                            <h2>Customer Information</h2>
-                            <p>Enter your contact details</p>
+
+                            <h2>
+                                Customer Information
+                            </h2>
+
+                            <p>
+                                Enter your contact details
+                            </p>
+
                         </div>
+
                     </div>
+
 
                     <div class="form-grid">
 
+
+                        <!-- FULL NAME -->
                         <div class="form-group full-width">
+
                             <label for="customerName">
-                                Full Name <span>*</span>
+                                Full Name
+                                <span>*</span>
                             </label>
 
                             <input
@@ -93,12 +139,16 @@
                                 placeholder="Enter your full name"
                                 autocomplete="name"
                             >
+
                         </div>
 
 
+                        <!-- MOBILE -->
                         <div class="form-group">
+
                             <label for="customerMobile">
-                                Mobile Number <span>*</span>
+                                Mobile Number
+                                <span>*</span>
                             </label>
 
                             <input
@@ -107,18 +157,30 @@
                                 placeholder="Enter mobile number"
                                 autocomplete="tel"
                             >
+
                         </div>
 
 
+                        <!-- BRANCH -->
                         <div class="form-group">
+
                             <label for="customerBranch">
-                                Branch <span>*</span>
+                                Branch
+                                <span>*</span>
                             </label>
 
                             <select id="customerBranch">
-                                <option value="">Select branch</option>
-                                <option value="PAPPRITO">PAPPRITO</option>
+
+                                <option value="">
+                                    Select branch
+                                </option>
+
+                                <option value="PAPPRITO">
+                                    PAPPRITO
+                                </option>
+
                             </select>
+
                         </div>
 
                     </div>
@@ -126,21 +188,36 @@
                 </div>
 
 
-                <!-- ORDER TYPE -->
+                <!-- ==============================
+                     ORDER TYPE
+                =============================== -->
                 <div class="checkout-card">
 
                     <div class="card-title">
-                        <span>🍽️</span>
+
+                        <span>
+                            🍽️
+                        </span>
 
                         <div>
-                            <h2>Order Type</h2>
-                            <p>How would you like to receive your order?</p>
+
+                            <h2>
+                                Order Type
+                            </h2>
+
+                            <p>
+                                How would you like to receive your order?
+                            </p>
+
                         </div>
+
                     </div>
 
 
                     <div class="order-type-grid">
 
+
+                        <!-- DINE-IN -->
                         <label class="order-type-option">
 
                             <input
@@ -150,17 +227,29 @@
                             >
 
                             <div class="order-type-content">
-                                <div class="order-type-icon">🍽️</div>
+
+                                <div class="order-type-icon">
+                                    🍽️
+                                </div>
 
                                 <div>
-                                    <strong>Dine-in</strong>
-                                    <small>Eat at the restaurant</small>
+
+                                    <strong>
+                                        Dine-in
+                                    </strong>
+
+                                    <small>
+                                        Eat at the restaurant
+                                    </small>
+
                                 </div>
+
                             </div>
 
                         </label>
 
 
+                        <!-- TAKEOUT -->
                         <label class="order-type-option">
 
                             <input
@@ -170,17 +259,29 @@
                             >
 
                             <div class="order-type-content">
-                                <div class="order-type-icon">🥡</div>
+
+                                <div class="order-type-icon">
+                                    🥡
+                                </div>
 
                                 <div>
-                                    <strong>Takeout</strong>
-                                    <small>Pick up your order</small>
+
+                                    <strong>
+                                        Takeout
+                                    </strong>
+
+                                    <small>
+                                        Pick up your order
+                                    </small>
+
                                 </div>
+
                             </div>
 
                         </label>
 
 
+                        <!-- DELIVERY -->
                         <label class="order-type-option">
 
                             <input
@@ -190,12 +291,23 @@
                             >
 
                             <div class="order-type-content">
-                                <div class="order-type-icon">🛵</div>
+
+                                <div class="order-type-icon">
+                                    🛵
+                                </div>
 
                                 <div>
-                                    <strong>Delivery</strong>
-                                    <small>Deliver to your location</small>
+
+                                    <strong>
+                                        Delivery
+                                    </strong>
+
+                                    <small>
+                                        Deliver to your location
+                                    </small>
+
                                 </div>
+
                             </div>
 
                         </label>
@@ -203,7 +315,9 @@
                     </div>
 
 
-                    <!-- DINE-IN TABLE -->
+                    <!-- ==============================
+                         DINE-IN TABLE
+                    =============================== -->
                     <div
                         class="conditional-field"
                         id="tableNumberWrapper"
@@ -211,6 +325,7 @@
                     >
 
                         <div class="form-group">
+
                             <label for="tableNumber">
                                 Table Number
                             </label>
@@ -220,12 +335,15 @@
                                 id="tableNumber"
                                 placeholder="Enter table number"
                             >
+
                         </div>
 
                     </div>
 
 
-                    <!-- DELIVERY ADDRESS -->
+                    <!-- ==============================
+                         DELIVERY ADDRESS
+                    =============================== -->
                     <div
                         class="conditional-field"
                         id="deliveryAddressWrapper"
@@ -233,6 +351,7 @@
                     >
 
                         <div class="form-group">
+
                             <label for="deliveryAddress">
                                 Delivery Address
                             </label>
@@ -242,6 +361,7 @@
                                 rows="3"
                                 placeholder="Enter complete delivery address"
                             ></textarea>
+
                         </div>
 
                     </div>
@@ -249,16 +369,27 @@
                 </div>
 
 
-                <!-- PAYMENT -->
+                <!-- ==============================
+                     PAYMENT
+                =============================== -->
                 <div class="checkout-card">
 
                     <div class="card-title">
 
-                        <span>💳</span>
+                        <span>
+                            💳
+                        </span>
 
                         <div>
-                            <h2>Payment Method</h2>
-                            <p>Select your preferred payment method</p>
+
+                            <h2>
+                                Payment Method
+                            </h2>
+
+                            <p>
+                                Select your preferred payment method
+                            </p>
+
                         </div>
 
                     </div>
@@ -266,6 +397,8 @@
 
                     <div class="payment-method-grid">
 
+
+                        <!-- CASH -->
                         <label class="payment-option">
 
                             <input
@@ -275,17 +408,29 @@
                             >
 
                             <div class="payment-content">
-                                <span class="payment-icon">💵</span>
+
+                                <span class="payment-icon">
+                                    💵
+                                </span>
 
                                 <div>
-                                    <strong>Cash</strong>
-                                    <small>Pay with cash</small>
+
+                                    <strong>
+                                        Cash
+                                    </strong>
+
+                                    <small>
+                                        Pay with cash
+                                    </small>
+
                                 </div>
+
                             </div>
 
                         </label>
 
 
+                        <!-- CARD -->
                         <label class="payment-option">
 
                             <input
@@ -295,17 +440,29 @@
                             >
 
                             <div class="payment-content">
-                                <span class="payment-icon">💳</span>
+
+                                <span class="payment-icon">
+                                    💳
+                                </span>
 
                                 <div>
-                                    <strong>Card</strong>
-                                    <small>Debit / Credit Card</small>
+
+                                    <strong>
+                                        Card
+                                    </strong>
+
+                                    <small>
+                                        Debit / Credit Card
+                                    </small>
+
                                 </div>
+
                             </div>
 
                         </label>
 
 
+                        <!-- ONLINE -->
                         <label class="payment-option">
 
                             <input
@@ -315,12 +472,23 @@
                             >
 
                             <div class="payment-content">
-                                <span class="payment-icon">📱</span>
+
+                                <span class="payment-icon">
+                                    📱
+                                </span>
 
                                 <div>
-                                    <strong>Online Payment</strong>
-                                    <small>Online payment</small>
+
+                                    <strong>
+                                        Online Payment
+                                    </strong>
+
+                                    <small>
+                                        Online payment
+                                    </small>
+
                                 </div>
+
                             </div>
 
                         </label>
@@ -330,19 +498,31 @@
                 </div>
 
 
-                <!-- NOTES -->
+                <!-- ==============================
+                     NOTES
+                =============================== -->
                 <div class="checkout-card">
 
                     <div class="card-title">
 
-                        <span>📝</span>
+                        <span>
+                            📝
+                        </span>
 
                         <div>
-                            <h2>Order Notes</h2>
-                            <p>Special instructions for your order</p>
+
+                            <h2>
+                                Order Notes
+                            </h2>
+
+                            <p>
+                                Special instructions for your order
+                            </p>
+
                         </div>
 
                     </div>
+
 
                     <div class="form-group">
 
@@ -365,26 +545,43 @@
 
 
             <!-- ==============================
-                 RIGHT SIDE - ORDER SUMMARY
+                 RIGHT SIDE
+                 ORDER SUMMARY
             =============================== -->
             <aside class="order-summary-section">
 
                 <div class="checkout-card order-summary-card">
 
+
+                    <!-- SUMMARY TITLE -->
                     <div class="card-title">
 
-                        <span>🧾</span>
+                        <span>
+                            🧾
+                        </span>
 
                         <div>
-                            <h2>Your Order</h2>
-                            <p id="summaryItemCount">0 items</p>
+
+                            <h2>
+                                Your Order
+                            </h2>
+
+                            <p id="summaryItemCount">
+                                0 items
+                            </p>
+
                         </div>
 
                     </div>
 
 
-                    <!-- CART ITEMS -->
-                    <div id="checkoutItems" class="checkout-items">
+                    <!-- ==============================
+                         CART ITEMS
+                    =============================== -->
+                    <div
+                        id="checkoutItems"
+                        class="checkout-items"
+                    >
 
                         <div class="checkout-loading">
                             Loading your order...
@@ -393,38 +590,74 @@
                     </div>
 
 
-                    <!-- SUMMARY -->
-                    <div class="summary-divider"></div>
-
-                    <div class="summary-row">
-                        <span>Subtotal</span>
-                        <strong id="checkoutSubtotal">₱0.00</strong>
-                    </div>
-
-
-                    <div class="summary-row">
-                        <span>Delivery Fee</span>
-                        <strong id="checkoutDelivery">₱0.00</strong>
-                    </div>
-
-
+                    <!-- ==============================
+                         SUMMARY
+                    =============================== -->
                     <div class="summary-divider"></div>
 
 
+                    <!-- SUBTOTAL -->
+                    <div class="summary-row">
+
+                        <span>
+                            Subtotal
+                        </span>
+
+                        <strong id="checkoutSubtotal">
+                            QAR 0.00
+                        </strong>
+
+                    </div>
+
+
+                    <!-- DELIVERY -->
+                    <div class="summary-row">
+
+                        <span>
+                            Delivery Fee
+                        </span>
+
+                        <strong id="checkoutDelivery">
+                            QAR 0.00
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-divider"></div>
+
+
+                    <!-- GRAND TOTAL -->
                     <div class="summary-total">
-                        <span>Total</span>
-                        <strong id="checkoutGrandTotal">₱0.00</strong>
+
+                        <span>
+                            Total
+                        </span>
+
+                        <strong id="checkoutGrandTotal">
+                            QAR 0.00
+                        </strong>
+
                     </div>
 
 
-                    <!-- PLACE ORDER -->
+                    <!-- ==============================
+                         PLACE ORDER
+                    =============================== -->
                     <button
                         type="button"
                         id="placeOrderBtn"
                         class="place-order-btn"
                     >
-                        <span>Place Order</span>
-                        <span>→</span>
+
+                        <span>
+                            Place Order
+                        </span>
+
+                        <span>
+                            →
+                        </span>
+
                     </button>
 
 
@@ -452,13 +685,18 @@
 
         <div class="success-overlay"></div>
 
+
         <div class="success-box">
 
             <div class="success-icon">
                 ✓
             </div>
 
-            <h2>Order Placed!</h2>
+
+            <h2>
+                Order Placed!
+            </h2>
+
 
             <p class="success-message">
                 Your order has been successfully submitted.
@@ -467,7 +705,9 @@
 
             <div class="order-number-box">
 
-                <span>Order Number</span>
+                <span>
+                    Order Number
+                </span>
 
                 <strong id="successOrderNumber">
                     PAP-00000000-0000
@@ -477,8 +717,15 @@
 
 
             <div class="success-status">
-                <span>Status</span>
-                <strong>Pending</strong>
+
+                <span>
+                    Status
+                </span>
+
+                <strong>
+                    Pending
+                </strong>
+
             </div>
 
 
@@ -509,15 +756,45 @@
     ></div>
 
 
-    <!-- Firebase -->
+    <!-- ==============================
+         FIREBASE
+    =============================== -->
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
-    <!-- Existing Firebase Config -->
+
+    <!-- ==============================
+         EXISTING FIREBASE CONFIG
+    =============================== -->
+
     <script src="../firebase/firebase-config.js"></script>
 
-    <!-- Checkout JS -->
+
+    <!-- ==============================
+         CHECKOUT JAVASCRIPT
+    =============================== -->
+
     <script src="../assets/js/checkout.js"></script>
 
 </body>
 </html>
+
+Ngayon, tama na ang connection
+
+menu.html
+   ↓
+menu.js
+   ↓
+pappritoMenuCart
+   ↓
+checkout.html
+   ↓
+checkout.js
+   ↓
+Firebase Realtime Database
+   ↓
+/orders
+
+Next step: i-test muna natin ang "Place Order". Kung successful, saka natin ikabit nang maayos ang Receiving Orders para lahat ng website orders ay automatic na papasok doon.
