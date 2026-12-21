@@ -1,181 +1,109 @@
-/* =========================================================
-   PAPPRITO CHECKOUT
-   Menu Cart → Checkout → Firebase /orders
-========================================================= */
-
 "use strict";
 
+/*
+|--------------------------------------------------------------------------
+| PAPPRITO CHECKOUT SYSTEM
+|--------------------------------------------------------------------------
+| Firebase configuration is loaded from:
+| ../firebase/firebase-config.js
+|
+| checkout.html must load:
+| 1. Firebase App
+| 2. Firebase Realtime Database
+| 3. firebase-config.js
+| 4. checkout.js
+|--------------------------------------------------------------------------
+*/
 
-/* =========================================================
-   FIREBASE CONFIG
-   Exact PAPPRITO Firebase Configuration
-========================================================= */
-
-const firebaseConfig = {
-    apiKey: "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
-    authDomain: "papprito-orders.firebaseapp.com",
-    databaseURL: "https://papprito-orders-default-rtdb.firebaseio.com",
-    projectId: "papprito-orders",
-    storageBucket: "papprito-orders.firebasestorage.app",
-    messagingSenderId: "831941801424",
-    appId: "1:831941801424:web:40a99cdfb312dac2d275d5"
-};
-
-
-/* =========================================================
-   FIREBASE INITIALIZATION
-========================================================= */
-
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
-
-const db = firebase.database();
-
-
-/* =========================================================
-   SETTINGS
-========================================================= */
-
-const CHECKOUT_CART_STORAGE = "pappritoMenuCart";
-
-const DEFAULT_IMAGE =
-    "../assets/images/no-product.png";
-
+const CHECKOUT_CART_KEY = "pappritoMenuCart";
+const DEFAULT_PRODUCT_IMAGE = "../assets/images/no-product.png";
 const DELIVERY_FEE = 0;
 
-
-/* =========================================================
-   GLOBAL VARIABLES
-========================================================= */
-
 let checkoutCart = [];
-
-let checkoutSubtotal = 0;
-
-let checkoutDeliveryFee = DELIVERY_FEE;
-
-let checkoutGrandTotal = 0;
-
-let isSubmittingOrder = false;
+let checkoutInitialized = false;
 
 
-/* =========================================================
-   START CHECKOUT
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| DATABASE
+|--------------------------------------------------------------------------
+*/
 
-document.addEventListener(
-    "DOMContentLoaded",
-    initializeCheckoutPage
-);
+function getCheckoutDatabase() {
+    if (typeof firebase === "undefined") {
+        throw new Error("Firebase SDK is not loaded.");
+    }
 
+    if (
+        typeof db === "undefined" ||
+        !db ||
+        typeof db.ref !== "function"
+    ) {
+        throw new Error(
+            "Firebase database 'db' is not available. Please check firebase-config.js."
+        );
+    }
 
-function initializeCheckoutPage() {
-
-    console.log(
-        "PAPPRITO CHECKOUT: Initializing..."
-    );
-
-
-    loadCheckoutCart();
-
-    renderCheckoutItems();
-
-    initializeOrderTypeEvents();
-
-    initializePlaceOrder();
-
-    initializeSuccessModal();
-
-    updateCheckoutTotals();
-
+    return db;
 }
 
 
-/* =========================================================
-   LOAD CART
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| INITIALIZE
+|--------------------------------------------------------------------------
+*/
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    if (checkoutInitialized) {
+        return;
+    }
+
+    checkoutInitialized = true;
+
+    try {
+        loadCheckoutCart();
+        initializeCheckout();
+    } catch (error) {
+        console.error("PAPPRITO CHECKOUT INITIALIZATION ERROR:", error);
+        showCheckoutToast(
+            "Unable to load checkout. Please refresh the page.",
+            "error"
+        );
+    }
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| LOAD CART
+|--------------------------------------------------------------------------
+*/
 
 function loadCheckoutCart() {
 
     try {
 
-        const savedCart =
-            localStorage.getItem(
-                CHECKOUT_CART_STORAGE
-            );
-
+        const savedCart = localStorage.getItem(CHECKOUT_CART_KEY);
 
         if (!savedCart) {
-
             checkoutCart = [];
+        } else {
 
-            return;
+            const parsedCart = JSON.parse(savedCart);
+
+            checkoutCart = Array.isArray(parsedCart)
+                ? parsedCart
+                : [];
+
         }
-
-
-        const parsedCart =
-            JSON.parse(savedCart);
-
-
-        if (!Array.isArray(parsedCart)) {
-
-            checkoutCart = [];
-
-            return;
-        }
-
-
-        checkoutCart = parsedCart
-            .filter(item =>
-                item &&
-                item.name &&
-                Number(item.quantity) > 0
-            )
-            .map(item => ({
-
-                id:
-                    item.id ||
-                    "",
-
-                name:
-                    item.name ||
-                    "Unnamed Product",
-
-                categoryName:
-                    item.categoryName ||
-                    item.category ||
-                    "",
-
-                description:
-                    item.description ||
-                    "",
-
-                image:
-                    item.image ||
-                    DEFAULT_IMAGE,
-
-                sellingPrice:
-                    Number(item.sellingPrice) ||
-                    Number(item.price) ||
-                    0,
-
-                quantity:
-                    Number(item.quantity) ||
-                    1
-
-            }));
-
-
-        console.log(
-            "PAPPRITO CHECKOUT CART:",
-            checkoutCart
-        );
 
     } catch (error) {
 
         console.error(
-            "Failed to load checkout cart:",
+            "PAPPRITO CHECKOUT CART LOAD ERROR:",
             error
         );
 
@@ -183,160 +111,375 @@ function loadCheckoutCart() {
 
     }
 
+    renderCheckoutItems();
+    updateCheckoutSummary();
 }
 
 
-/* =========================================================
-   RENDER CHECKOUT ITEMS
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| SAVE CART
+|--------------------------------------------------------------------------
+*/
+
+function saveCheckoutCart() {
+
+    try {
+
+        localStorage.setItem(
+            CHECKOUT_CART_KEY,
+            JSON.stringify(checkoutCart)
+        );
+
+    } catch (error) {
+
+        console.error(
+            "PAPPRITO CHECKOUT CART SAVE ERROR:",
+            error
+        );
+
+    }
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| RENDER CHECKOUT ITEMS
+|--------------------------------------------------------------------------
+*/
 
 function renderCheckoutItems() {
 
     const container =
-        document.getElementById(
-            "checkoutItems"
-        );
+        document.getElementById("checkoutItems");
 
+    const emptyMessage =
+        document.getElementById("checkoutEmpty");
 
     if (!container) {
         return;
     }
 
+    container.innerHTML = "";
 
-    if (checkoutCart.length === 0) {
+    if (!checkoutCart.length) {
+
+        if (emptyMessage) {
+            emptyMessage.style.display = "block";
+        }
 
         container.innerHTML = `
-            <div class="checkout-empty">
-                <strong>Your cart is empty</strong>
-                <span>Please return to the menu and add items.</span>
+            <div class="checkout-empty-state">
+                <div class="checkout-empty-icon">
+                    🛒
+                </div>
+
+                <h3>Your cart is empty</h3>
+
+                <p>
+                    Please add some delicious food before checking out.
+                </p>
+
+                <a href="menu.html" class="checkout-back-menu">
+                    Back to Menu
+                </a>
             </div>
         `;
 
         return;
     }
 
+    if (emptyMessage) {
+        emptyMessage.style.display = "none";
+    }
 
-    let html = "";
+    checkoutCart.forEach(function (item, index) {
 
+        const quantity = getItemQuantity(item);
 
-    checkoutCart.forEach(item => {
+        const price = getItemPrice(item);
 
-        const price =
-            Number(item.sellingPrice) || 0;
+        const itemTotal = price * quantity;
 
+        const image =
+            item.image ||
+            item.imageUrl ||
+            item.photo ||
+            DEFAULT_PRODUCT_IMAGE;
 
-        const quantity =
-            Number(item.quantity) || 1;
+        const name =
+            item.name ||
+            item.productName ||
+            "Product";
 
+        const category =
+            item.category ||
+            "";
 
-        const itemTotal =
-            price * quantity;
+        const itemElement =
+            document.createElement("div");
 
+        itemElement.className =
+            "checkout-item";
 
-        html += `
-            <div class="checkout-item">
-
+        itemElement.innerHTML = `
+            <div class="checkout-item-image">
                 <img
-                    class="checkout-item-image"
-                    src="${escapeHtml(item.image || DEFAULT_IMAGE)}"
-                    alt="${escapeHtml(item.name)}"
-                    onerror="this.src='${DEFAULT_IMAGE}'"
+                    src="${escapeHtml(image)}"
+                    alt="${escapeHtml(name)}"
+                    onerror="this.src='${DEFAULT_PRODUCT_IMAGE}'"
                 >
+            </div>
 
-                <div class="checkout-item-info">
+            <div class="checkout-item-info">
 
-                    <div class="checkout-item-name">
-                        ${escapeHtml(item.name)}
-                    </div>
-
-                    ${
-                        item.categoryName
-                            ? `
-                                <div class="checkout-item-category">
-                                    ${escapeHtml(item.categoryName)}
-                                </div>
-                              `
-                            : ""
-                    }
-
-                    <div class="checkout-item-price">
-                        ${formatCurrency(itemTotal)}
-                    </div>
-
+                <div class="checkout-item-category">
+                    ${escapeHtml(category)}
                 </div>
 
-                <div class="checkout-item-qty">
-                    ×${quantity}
+                <h4 class="checkout-item-name">
+                    ${escapeHtml(name)}
+                </h4>
+
+                <div class="checkout-item-price">
+                    QAR ${formatMoney(price)}
+                </div>
+
+                <div class="checkout-item-controls">
+
+                    <button
+                        type="button"
+                        class="checkout-qty-btn"
+                        onclick="decreaseCheckoutItem(${index})"
+                        aria-label="Decrease quantity"
+                    >
+                        −
+                    </button>
+
+                    <span class="checkout-item-qty">
+                        ${quantity}
+                    </span>
+
+                    <button
+                        type="button"
+                        class="checkout-qty-btn"
+                        onclick="increaseCheckoutItem(${index})"
+                        aria-label="Increase quantity"
+                    >
+                        +
+                    </button>
+
+                    <button
+                        type="button"
+                        class="checkout-remove-btn"
+                        onclick="removeCheckoutItem(${index})"
+                    >
+                        Remove
+                    </button>
+
                 </div>
 
             </div>
+
+            <div class="checkout-item-total">
+                QAR ${formatMoney(itemTotal)}
+            </div>
         `;
 
+        container.appendChild(itemElement);
+
     });
-
-
-    container.innerHTML = html;
 
 }
 
 
-/* =========================================================
-   UPDATE TOTALS
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| ITEM QUANTITY
+|--------------------------------------------------------------------------
+*/
 
-function updateCheckoutTotals() {
+function getItemQuantity(item) {
 
-    checkoutSubtotal =
-        checkoutCart.reduce(
-            (total, item) => {
+    const quantity =
+        Number(
+            item.quantity ??
+            item.qty ??
+            1
+        );
 
-                const price =
-                    Number(item.sellingPrice) || 0;
+    return quantity > 0
+        ? quantity
+        : 1;
+}
 
-                const quantity =
-                    Number(item.quantity) || 0;
 
-                return total +
-                    (price * quantity);
+/*
+|--------------------------------------------------------------------------
+| ITEM PRICE
+|--------------------------------------------------------------------------
+*/
 
-            },
+function getItemPrice(item) {
+
+    const price =
+        Number(
+            item.price ??
+            item.unitPrice ??
+            item.amount ??
             0
         );
 
+    return Number.isFinite(price)
+        ? price
+        : 0;
+}
 
-    checkoutDeliveryFee =
-        getDeliveryFee();
+
+/*
+|--------------------------------------------------------------------------
+| INCREASE ITEM
+|--------------------------------------------------------------------------
+*/
+
+function increaseCheckoutItem(index) {
+
+    if (!checkoutCart[index]) {
+        return;
+    }
+
+    const currentQuantity =
+        getItemQuantity(checkoutCart[index]);
+
+    checkoutCart[index].quantity =
+        currentQuantity + 1;
+
+    saveCheckoutCart();
+
+    renderCheckoutItems();
+    updateCheckoutSummary();
+
+}
 
 
-    checkoutGrandTotal =
-        checkoutSubtotal +
-        checkoutDeliveryFee;
+/*
+|--------------------------------------------------------------------------
+| DECREASE ITEM
+|--------------------------------------------------------------------------
+*/
 
+function decreaseCheckoutItem(index) {
+
+    if (!checkoutCart[index]) {
+        return;
+    }
+
+    const currentQuantity =
+        getItemQuantity(checkoutCart[index]);
+
+    if (currentQuantity <= 1) {
+
+        removeCheckoutItem(index);
+
+        return;
+    }
+
+    checkoutCart[index].quantity =
+        currentQuantity - 1;
+
+    saveCheckoutCart();
+
+    renderCheckoutItems();
+    updateCheckoutSummary();
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| REMOVE ITEM
+|--------------------------------------------------------------------------
+*/
+
+function removeCheckoutItem(index) {
+
+    if (!checkoutCart[index]) {
+        return;
+    }
+
+    checkoutCart.splice(index, 1);
+
+    saveCheckoutCart();
+
+    renderCheckoutItems();
+    updateCheckoutSummary();
+
+    showCheckoutToast(
+        "Item removed from cart.",
+        "success"
+    );
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| UPDATE SUMMARY
+|--------------------------------------------------------------------------
+*/
+
+function updateCheckoutSummary() {
+
+    let subtotal = 0;
+    let itemCount = 0;
+
+    checkoutCart.forEach(function (item) {
+
+        const quantity =
+            getItemQuantity(item);
+
+        const price =
+            getItemPrice(item);
+
+        subtotal += price * quantity;
+
+        itemCount += quantity;
+
+    });
+
+    const deliveryFee =
+        DELIVERY_FEE;
+
+    const grandTotal =
+        subtotal + deliveryFee;
+
+
+    const itemCountElement =
+        document.getElementById("summaryItemCount");
 
     const subtotalElement =
-        document.getElementById(
-            "checkoutSubtotal"
-        );
-
+        document.getElementById("checkoutSubtotal");
 
     const deliveryElement =
-        document.getElementById(
-            "checkoutDelivery"
-        );
-
+        document.getElementById("checkoutDelivery");
 
     const grandTotalElement =
-        document.getElementById(
-            "checkoutGrandTotal"
-        );
+        document.getElementById("checkoutGrandTotal");
+
+
+    if (itemCountElement) {
+
+        itemCountElement.textContent =
+            itemCount;
+
+    }
 
 
     if (subtotalElement) {
 
         subtotalElement.textContent =
-            formatCurrency(
-                checkoutSubtotal
-            );
+            "QAR " + formatMoney(subtotal);
 
     }
 
@@ -344,9 +487,7 @@ function updateCheckoutTotals() {
     if (deliveryElement) {
 
         deliveryElement.textContent =
-            formatCurrency(
-                checkoutDeliveryFee
-            );
+            "QAR " + formatMoney(deliveryFee);
 
     }
 
@@ -354,175 +495,230 @@ function updateCheckoutTotals() {
     if (grandTotalElement) {
 
         grandTotalElement.textContent =
-            formatCurrency(
-                checkoutGrandTotal
-            );
+            "QAR " + formatMoney(grandTotal);
 
     }
-
-
-    updateItemCount();
 
 }
 
 
-/* =========================================================
-   ITEM COUNT
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| INITIALIZE CHECKOUT
+|--------------------------------------------------------------------------
+*/
 
-function updateItemCount() {
+function initializeCheckout() {
 
-    const element =
-        document.getElementById(
-            "summaryItemCount"
-        );
+    initializeOrderType();
 
+    initializePaymentMethod();
 
-    if (!element) {
-        return;
-    }
+    initializePlaceOrder();
 
-
-    const totalItems =
-        checkoutCart.reduce(
-            (total, item) => {
-
-                return total +
-                    (Number(item.quantity) || 0);
-
-            },
-            0
-        );
-
-
-    element.textContent =
-        totalItems === 1
-            ? "1 item"
-            : `${totalItems} items`;
-
-}
-
-
-/* =========================================================
-   DELIVERY FEE
-========================================================= */
-
-function getDeliveryFee() {
-
-    const orderType =
-        document.querySelector(
-            'input[name="orderType"]:checked'
-        );
-
-
-    if (!orderType) {
-        return DELIVERY_FEE;
-    }
-
-
-    /*
-        Currently delivery fee is ₱0.00.
-
-        We keep this as a separate function
-        so it can easily be changed later.
-    */
-
-    if (orderType.value === "Delivery") {
-
-        return DELIVERY_FEE;
-
-    }
-
-
-    return 0;
-
-}
-
-
-/* =========================================================
-   ORDER TYPE EVENTS
-========================================================= */
-
-function initializeOrderTypeEvents() {
-
-    const orderTypeInputs =
-        document.querySelectorAll(
-            'input[name="orderType"]'
-        );
-
-
-    orderTypeInputs.forEach(input => {
-
-        input.addEventListener(
-            "change",
-            function () {
-
-                updateConditionalFields();
-
-                updateCheckoutTotals();
-
-            }
-        );
-
-    });
-
+    initializeBackToMenu();
 
     updateConditionalFields();
 
 }
 
 
-/* =========================================================
-   CONDITIONAL FIELDS
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| ORDER TYPE
+|--------------------------------------------------------------------------
+*/
+
+function initializeOrderType() {
+
+    const orderTypeInputs =
+        document.querySelectorAll(
+            'input[name="orderType"]'
+        );
+
+    orderTypeInputs.forEach(function (input) {
+
+        input.addEventListener(
+            "change",
+            updateConditionalFields
+        );
+
+    });
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| PAYMENT METHOD
+|--------------------------------------------------------------------------
+*/
+
+function initializePaymentMethod() {
+
+    const paymentInputs =
+        document.querySelectorAll(
+            'input[name="paymentMethod"]'
+        );
+
+    paymentInputs.forEach(function (input) {
+
+        input.addEventListener(
+            "change",
+            function () {
+
+                console.log(
+                    "Payment method:",
+                    input.value
+                );
+
+            }
+        );
+
+    });
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| CONDITIONAL FIELDS
+|--------------------------------------------------------------------------
+*/
 
 function updateConditionalFields() {
 
-    const selected =
+    const selectedOrderType =
         document.querySelector(
             'input[name="orderType"]:checked'
         );
-
 
     const tableWrapper =
         document.getElementById(
             "tableNumberWrapper"
         );
 
-
     const deliveryWrapper =
         document.getElementById(
             "deliveryAddressWrapper"
         );
 
+    const tableInput =
+        document.getElementById(
+            "tableNumber"
+        );
 
-    if (tableWrapper) {
+    const deliveryInput =
+        document.getElementById(
+            "deliveryAddress"
+        );
 
-        tableWrapper.style.display =
-            selected &&
-            selected.value === "Dine-in"
-                ? "block"
-                : "none";
 
+    if (!selectedOrderType) {
+
+        if (tableWrapper) {
+            tableWrapper.style.display = "none";
+        }
+
+        if (deliveryWrapper) {
+            deliveryWrapper.style.display = "none";
+        }
+
+        return;
     }
 
 
+    const orderType =
+        selectedOrderType.value
+            .toLowerCase();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DINE-IN
+    |--------------------------------------------------------------------------
+    */
+
+    if (orderType === "dine-in") {
+
+        if (tableWrapper) {
+            tableWrapper.style.display = "block";
+        }
+
+        if (deliveryWrapper) {
+            deliveryWrapper.style.display = "none";
+        }
+
+        if (tableInput) {
+            tableInput.required = true;
+        }
+
+        if (deliveryInput) {
+            deliveryInput.required = false;
+        }
+
+        return;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DELIVERY
+    |--------------------------------------------------------------------------
+    */
+
+    if (orderType === "delivery") {
+
+        if (tableWrapper) {
+            tableWrapper.style.display = "none";
+        }
+
+        if (deliveryWrapper) {
+            deliveryWrapper.style.display = "block";
+        }
+
+        if (tableInput) {
+            tableInput.required = false;
+        }
+
+        if (deliveryInput) {
+            deliveryInput.required = true;
+        }
+
+        return;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TAKEOUT
+    |--------------------------------------------------------------------------
+    */
+
+    if (tableWrapper) {
+        tableWrapper.style.display = "none";
+    }
+
     if (deliveryWrapper) {
+        deliveryWrapper.style.display = "none";
+    }
 
-        deliveryWrapper.style.display =
-            selected &&
-            selected.value === "Delivery"
-                ? "block"
-                : "none";
+    if (tableInput) {
+        tableInput.required = false;
+    }
 
+    if (deliveryInput) {
+        deliveryInput.required = false;
     }
 
 }
 
 
-/* =========================================================
-   PLACE ORDER BUTTON
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| PLACE ORDER BUTTON
+|--------------------------------------------------------------------------
+*/
 
 function initializePlaceOrder() {
 
@@ -531,38 +727,43 @@ function initializePlaceOrder() {
             "placeOrderBtn"
         );
 
-
     if (!button) {
         return;
     }
 
+    /*
+     * Using onclick instead of addEventListener
+     * prevents duplicate handlers if this function
+     * gets called more than once.
+     */
 
-    button.addEventListener(
-        "click",
-        submitOrder
-    );
+    button.onclick = submitOrder;
 
 }
 
 
-/* =========================================================
-   SUBMIT ORDER
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| SUBMIT ORDER
+|--------------------------------------------------------------------------
+*/
 
-async function submitOrder() {
+async function submitOrder(event) {
 
-    if (isSubmittingOrder) {
-        return;
+    if (event) {
+        event.preventDefault();
     }
 
 
-    /* -----------------------------------------
-       CHECK CART
-    ----------------------------------------- */
+    /*
+    |--------------------------------------------------------------------------
+    | CART CHECK
+    |--------------------------------------------------------------------------
+    */
 
     if (!checkoutCart.length) {
 
-        showToast(
+        showCheckoutToast(
             "Your cart is empty.",
             "error"
         );
@@ -571,87 +772,142 @@ async function submitOrder() {
     }
 
 
-    /* -----------------------------------------
-       GET CUSTOMER INFORMATION
-    ----------------------------------------- */
+    /*
+    |--------------------------------------------------------------------------
+    | GET DATABASE
+    |--------------------------------------------------------------------------
+    */
 
-    const customerName =
-        getInputValue(
-            "customerName"
+    let database;
+
+    try {
+
+        database =
+            getCheckoutDatabase();
+
+    } catch (error) {
+
+        console.error(
+            "PAPPRITO FIREBASE ERROR:",
+            error
         );
 
-
-    const customerMobile =
-        getInputValue(
-            "customerMobile"
-        );
-
-
-    const branch =
-        getInputValue(
-            "customerBranch"
-        );
-
-
-    const orderType =
-        getSelectedValue(
-            "orderType"
-        );
-
-
-    const paymentMethod =
-        getSelectedValue(
-            "paymentMethod"
-        );
-
-
-    const notes =
-        getInputValue(
-            "orderNotes"
-        );
-
-
-    const tableNumber =
-        getInputValue(
-            "tableNumber"
-        );
-
-
-    const deliveryAddress =
-        getInputValue(
-            "deliveryAddress"
-        );
-
-
-    /* -----------------------------------------
-       VALIDATION
-    ----------------------------------------- */
-
-    if (!customerName) {
-
-        showToast(
-            "Please enter your full name.",
+        showCheckoutToast(
+            "Firebase is not ready. Please refresh the page.",
             "error"
-        );
-
-        focusElement(
-            "customerName"
         );
 
         return;
     }
 
 
-    if (!customerMobile) {
+    /*
+    |--------------------------------------------------------------------------
+    | GET CUSTOMER DATA
+    |--------------------------------------------------------------------------
+    */
 
-        showToast(
+    const customerName =
+        getInputValue("customerName");
+
+    const mobile =
+        getInputValue("customerMobile");
+
+    const branch =
+        getInputValue("customerBranch");
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET ORDER TYPE
+    |--------------------------------------------------------------------------
+    */
+
+    const selectedOrderType =
+        document.querySelector(
+            'input[name="orderType"]:checked'
+        );
+
+    const orderType =
+        selectedOrderType
+            ? selectedOrderType.value
+            : "";
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET TABLE
+    |--------------------------------------------------------------------------
+    */
+
+    const tableNumber =
+        getInputValue("tableNumber");
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET DELIVERY ADDRESS
+    |--------------------------------------------------------------------------
+    */
+
+    const deliveryAddress =
+        getInputValue("deliveryAddress");
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET PAYMENT
+    |--------------------------------------------------------------------------
+    */
+
+    const selectedPayment =
+        document.querySelector(
+            'input[name="paymentMethod"]:checked'
+        );
+
+    const paymentMethod =
+        selectedPayment
+            ? selectedPayment.value
+            : "";
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | GET NOTES
+    |--------------------------------------------------------------------------
+    */
+
+    const notes =
+        getInputValue("orderNotes");
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDATION
+    |--------------------------------------------------------------------------
+    */
+
+    if (!customerName) {
+
+        showCheckoutToast(
+            "Please enter your name.",
+            "error"
+        );
+
+        focusElement("customerName");
+
+        return;
+    }
+
+
+    if (!mobile) {
+
+        showCheckoutToast(
             "Please enter your mobile number.",
             "error"
         );
 
-        focusElement(
-            "customerMobile"
-        );
+        focusElement("customerMobile");
 
         return;
     }
@@ -659,14 +915,12 @@ async function submitOrder() {
 
     if (!branch) {
 
-        showToast(
-            "Please select a branch.",
+        showCheckoutToast(
+            "Please select your branch.",
             "error"
         );
 
-        focusElement(
-            "customerBranch"
-        );
+        focusElement("customerBranch");
 
         return;
     }
@@ -674,8 +928,8 @@ async function submitOrder() {
 
     if (!orderType) {
 
-        showToast(
-            "Please select an order type.",
+        showCheckoutToast(
+            "Please select your order type.",
             "error"
         );
 
@@ -684,36 +938,32 @@ async function submitOrder() {
 
 
     if (
-        orderType === "Dine-in" &&
+        orderType.toLowerCase() === "dine-in" &&
         !tableNumber
     ) {
 
-        showToast(
+        showCheckoutToast(
             "Please enter your table number.",
             "error"
         );
 
-        focusElement(
-            "tableNumber"
-        );
+        focusElement("tableNumber");
 
         return;
     }
 
 
     if (
-        orderType === "Delivery" &&
+        orderType.toLowerCase() === "delivery" &&
         !deliveryAddress
     ) {
 
-        showToast(
+        showCheckoutToast(
             "Please enter your delivery address.",
             "error"
         );
 
-        focusElement(
-            "deliveryAddress"
-        );
+        focusElement("deliveryAddress");
 
         return;
     }
@@ -721,8 +971,8 @@ async function submitOrder() {
 
     if (!paymentMethod) {
 
-        showToast(
-            "Please select a payment method.",
+        showCheckoutToast(
+            "Please select your payment method.",
             "error"
         );
 
@@ -730,175 +980,190 @@ async function submitOrder() {
     }
 
 
-    /* -----------------------------------------
-       CONFIRM SUBMISSION
-    ----------------------------------------- */
+    /*
+    |--------------------------------------------------------------------------
+    | CALCULATE TOTALS
+    |--------------------------------------------------------------------------
+    */
+
+    let subtotal = 0;
+
+    const items =
+        checkoutCart.map(function (item) {
+
+            const quantity =
+                getItemQuantity(item);
+
+            const price =
+                getItemPrice(item);
+
+            const itemTotal =
+                price * quantity;
+
+            subtotal += itemTotal;
+
+            return {
+
+                productId:
+                    item.productId ||
+                    item.id ||
+                    "",
+
+                id:
+                    item.id ||
+                    item.productId ||
+                    "",
+
+                name:
+                    item.name ||
+                    item.productName ||
+                    "Product",
+
+                productName:
+                    item.productName ||
+                    item.name ||
+                    "Product",
+
+                category:
+                    item.category ||
+                    "",
+
+                image:
+                    item.image ||
+                    item.imageUrl ||
+                    item.photo ||
+                    DEFAULT_PRODUCT_IMAGE,
+
+                price: price,
+
+                unitPrice: price,
+
+                quantity: quantity,
+
+                qty: quantity,
+
+                total: itemTotal
+
+            };
+
+        });
+
+
+    const deliveryFee =
+        DELIVERY_FEE;
+
+    const total =
+        subtotal + deliveryFee;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ORDER NUMBER
+    |--------------------------------------------------------------------------
+    */
+
+    const orderId =
+        generateOrderNumber();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | TIMESTAMP
+    |--------------------------------------------------------------------------
+    */
+
+    const createdAt =
+        new Date().toISOString();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ORDER OBJECT
+    |--------------------------------------------------------------------------
+    */
+
+    const orderData = {
+
+        orderId: orderId,
+
+        firebaseOrderId: "",
+
+        customerName: customerName,
+
+        mobile: mobile,
+
+        branch: branch,
+
+        orderType: orderType,
+
+        tableNumber:
+            orderType.toLowerCase() === "dine-in"
+                ? tableNumber
+                : "",
+
+        deliveryAddress:
+            orderType.toLowerCase() === "delivery"
+                ? deliveryAddress
+                : "",
+
+        paymentMethod: paymentMethod,
+
+        notes: notes,
+
+        items: items,
+
+        subtotal: subtotal,
+
+        deliveryFee: deliveryFee,
+
+        total: total,
+
+        status: "Pending",
+
+        source: "PAPPRITO WEBSITE",
+
+        createdAt: createdAt,
+
+        timestamp:
+            firebase.database.ServerValue.TIMESTAMP
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DISABLE BUTTON
+    |--------------------------------------------------------------------------
+    */
 
     const button =
         document.getElementById(
             "placeOrderBtn"
         );
 
+    const originalButtonText =
+        button
+            ? button.innerHTML
+            : "Place Order";
 
-    setSubmitButtonState(
-        button,
-        true
-    );
+
+    if (button) {
+
+        button.disabled = true;
+
+        button.innerHTML =
+            "Processing...";
+
+    }
 
 
-    isSubmittingOrder = true;
-
+    /*
+    |--------------------------------------------------------------------------
+    | SAVE TO FIREBASE
+    |--------------------------------------------------------------------------
+    */
 
     try {
-
-        /* -----------------------------------------
-           CREATE FIREBASE ORDER REFERENCE
-        ----------------------------------------- */
-
-        const orderRef =
-            db
-                .ref("orders")
-                .push();
-
-
-        const firebaseOrderId =
-            orderRef.key;
-
-
-        /* -----------------------------------------
-           CREATE ORDER NUMBER
-        ----------------------------------------- */
-
-        const orderNumber =
-            generateOrderNumber();
-
-
-        /* -----------------------------------------
-           PREPARE ITEMS
-        ----------------------------------------- */
-
-        const orderItems =
-            checkoutCart.map(item => {
-
-                const price =
-                    Number(item.sellingPrice) || 0;
-
-                const quantity =
-                    Number(item.quantity) || 1;
-
-                return {
-
-                    productId:
-                        item.id || "",
-
-                    name:
-                        item.name || "",
-
-                    categoryName:
-                        item.categoryName || "",
-
-                    description:
-                        item.description || "",
-
-                    image:
-                        item.image || DEFAULT_IMAGE,
-
-                    price:
-                        price,
-
-                    quantity:
-                        quantity,
-
-                    total:
-                        price * quantity
-
-                };
-
-            });
-
-
-        /* -----------------------------------------
-           CURRENT TIME
-        ----------------------------------------- */
-
-        const now =
-            new Date();
-
-
-        const createdAt =
-            now.toISOString();
-
-
-        const timestamp =
-            firebase.database.ServerValue.TIMESTAMP;
-
-
-        /* -----------------------------------------
-           ORDER OBJECT
-        ----------------------------------------- */
-
-        const orderData = {
-
-            orderId:
-                orderNumber,
-
-            firebaseOrderId:
-                firebaseOrderId,
-
-            customerName:
-                customerName,
-
-            mobile:
-                customerMobile,
-
-            branch:
-                branch,
-
-            orderType:
-                orderType,
-
-            tableNumber:
-                orderType === "Dine-in"
-                    ? tableNumber
-                    : "",
-
-            deliveryAddress:
-                orderType === "Delivery"
-                    ? deliveryAddress
-                    : "",
-
-            paymentMethod:
-                paymentMethod,
-
-            notes:
-                notes,
-
-            items:
-                orderItems,
-
-            subtotal:
-                checkoutSubtotal,
-
-            deliveryFee:
-                checkoutDeliveryFee,
-
-            total:
-                checkoutGrandTotal,
-
-            status:
-                "Pending",
-
-            source:
-                "PAPPRITO WEBSITE",
-
-            createdAt:
-                createdAt,
-
-            timestamp:
-                timestamp
-
-        };
-
 
         console.log(
             "PAPPRITO ORDER DATA:",
@@ -906,74 +1171,118 @@ async function submitOrder() {
         );
 
 
-        /* -----------------------------------------
-           SAVE TO FIREBASE
-        ----------------------------------------- */
+        const orderReference =
+            database
+                .ref("orders")
+                .push();
 
-        await orderRef.set(
+
+        orderData.firebaseOrderId =
+            orderReference.key;
+
+
+        await orderReference.set(
             orderData
         );
 
 
-        /* -----------------------------------------
-           CLEAR CART
-        ----------------------------------------- */
-
-        localStorage.removeItem(
-            CHECKOUT_CART_STORAGE
+        console.log(
+            "PAPPRITO ORDER SAVED:",
+            orderReference.key
         );
 
+
+        /*
+        |--------------------------------------------------------------------------
+        | CLEAR CART
+        |--------------------------------------------------------------------------
+        */
 
         checkoutCart = [];
 
-
-        /* -----------------------------------------
-           SHOW SUCCESS
-        ----------------------------------------- */
-
-        showOrderSuccess(
-            orderNumber
+        localStorage.removeItem(
+            CHECKOUT_CART_KEY
         );
 
 
-        console.log(
-            "PAPPRITO ORDER SUCCESS:",
-            orderNumber
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE UI
+        |--------------------------------------------------------------------------
+        */
+
+        renderCheckoutItems();
+
+        updateCheckoutSummary();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SHOW SUCCESS
+        |--------------------------------------------------------------------------
+        */
+
+        showOrderSuccess(
+            orderId
         );
 
 
     } catch (error) {
 
         console.error(
-            "PAPPRITO ORDER ERROR:",
+            "PAPPRITO ORDER SUBMISSION ERROR:",
             error
         );
 
 
-        showToast(
-            "Unable to place your order. Please try again.",
+        let message =
+            "Unable to place your order. Please try again.";
+
+
+        if (
+            error &&
+            error.message
+        ) {
+
+            console.error(
+                "Firebase error message:",
+                error.message
+            );
+
+        }
+
+
+        showCheckoutToast(
+            message,
             "error"
         );
 
 
-    } finally {
+        /*
+        |--------------------------------------------------------------------------
+        | RESTORE BUTTON
+        |--------------------------------------------------------------------------
+        */
 
-        isSubmittingOrder = false;
+        if (button) {
 
+            button.disabled = false;
 
-        setSubmitButtonState(
-            button,
-            false
-        );
+            button.innerHTML =
+                originalButtonText;
+
+        }
 
     }
 
 }
 
 
-/* =========================================================
-   GENERATE ORDER NUMBER
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| GENERATE ORDER NUMBER
+|--------------------------------------------------------------------------
+*/
 
 function generateOrderNumber() {
 
@@ -997,145 +1306,145 @@ function generateOrderNumber() {
         ).padStart(2, "0");
 
 
-    /*
-        Generate a random 4-digit
-        sequence for the public order number.
-    */
-
-    const sequence =
+    const randomNumber =
         Math.floor(
             1000 +
             Math.random() * 9000
         );
 
 
-    return `PAP-${year}${month}${day}-${sequence}`;
+    return (
+        "PAP-" +
+        year +
+        month +
+        day +
+        "-" +
+        randomNumber
+    );
 
 }
 
 
-/* =========================================================
-   SUCCESS MODAL
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| SUCCESS MODAL
+|--------------------------------------------------------------------------
+*/
 
-function showOrderSuccess(
-    orderNumber
-) {
+function showOrderSuccess(orderId) {
 
     const modal =
         document.getElementById(
             "orderSuccessModal"
         );
 
-
-    const orderNumberElement =
+    const orderNumber =
         document.getElementById(
             "successOrderNumber"
         );
 
 
-    if (orderNumberElement) {
+    if (orderNumber) {
 
-        orderNumberElement.textContent =
-            orderNumber;
+        orderNumber.textContent =
+            orderId;
 
     }
 
 
     if (modal) {
 
+        modal.classList.add(
+            "show"
+        );
+
         modal.style.display =
             "flex";
 
+    } else {
 
-        document.body.style.overflow =
-            "hidden";
+        showCheckoutToast(
+            "Order placed successfully: " +
+            orderId,
+            "success"
+        );
 
     }
+
+
+    initializeSuccessButton();
 
 }
 
 
-/* =========================================================
-   SUCCESS MODAL EVENTS
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| SUCCESS BUTTON
+|--------------------------------------------------------------------------
+*/
 
-function initializeSuccessModal() {
+function initializeSuccessButton() {
 
-    const doneButton =
+    const button =
         document.getElementById(
             "successDoneBtn"
         );
 
-
-    if (!doneButton) {
-        return;
-    }
-
-
-    doneButton.addEventListener(
-        "click",
-        function () {
-
-            window.location.href =
-                "menu.html";
-
-        }
-    );
-
-}
-
-
-/* =========================================================
-   SUBMIT BUTTON STATE
-========================================================= */
-
-function setSubmitButtonState(
-    button,
-    loading
-) {
 
     if (!button) {
         return;
     }
 
 
-    if (loading) {
+    button.onclick =
+        function () {
 
-        button.disabled = true;
+            window.location.href =
+                "menu.html";
 
-        button.innerHTML = `
-            <span>
-                Placing Order...
-            </span>
-
-            <span>⏳</span>
-        `;
-
-    } else {
-
-        button.disabled = false;
-
-        button.innerHTML = `
-            <span>
-                Place Order
-            </span>
-
-            <span>→</span>
-        `;
-
-    }
+        };
 
 }
 
 
-/* =========================================================
-   GET INPUT VALUE
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| BACK TO MENU
+|--------------------------------------------------------------------------
+*/
 
-function getInputValue(
-    id
-) {
+function initializeBackToMenu() {
+
+    const links =
+        document.querySelectorAll(
+            '[data-back-to-menu]'
+        );
+
+
+    links.forEach(function (link) {
+
+        link.addEventListener(
+            "click",
+            function () {
+
+                window.location.href =
+                    "menu.html";
+
+            }
+        );
+
+    });
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| GET INPUT VALUE
+|--------------------------------------------------------------------------
+*/
+
+function getInputValue(id) {
 
     const element =
         document.getElementById(id);
@@ -1153,124 +1462,71 @@ function getInputValue(
 }
 
 
-/* =========================================================
-   GET SELECTED RADIO VALUE
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| FOCUS ELEMENT
+|--------------------------------------------------------------------------
+*/
 
-function getSelectedValue(
-    name
-) {
-
-    const selected =
-        document.querySelector(
-            `input[name="${name}"]:checked`
-        );
-
-
-    return selected
-        ? selected.value
-        : "";
-
-}
-
-
-/* =========================================================
-   FOCUS ELEMENT
-========================================================= */
-
-function focusElement(
-    id
-) {
+function focusElement(id) {
 
     const element =
         document.getElementById(id);
 
 
-    if (!element) {
-        return;
+    if (element) {
+
+        element.focus();
+
     }
-
-
-    element.focus();
-
-
-    element.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
 
 }
 
 
-/* =========================================================
-   CURRENCY
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| MONEY FORMAT
+|--------------------------------------------------------------------------
+*/
 
-function formatCurrency(
-    amount
-) {
+function formatMoney(amount) {
 
-    const value =
+    const number =
         Number(amount) || 0;
 
 
-    return "₱" +
-        value.toLocaleString(
-            "en-PH",
-            {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }
-        );
+    return number.toFixed(2);
 
 }
 
 
-/* =========================================================
-   ESCAPE HTML
-   Prevents product data from being
-   inserted directly as HTML.
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| ESCAPE HTML
+|--------------------------------------------------------------------------
+*/
 
-function escapeHtml(
-    value
-) {
+function escapeHtml(value) {
 
     return String(value ?? "")
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-        .replace(
-            /</g,
-            "&lt;"
-        )
-        .replace(
-            />/g,
-            "&gt;"
-        )
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-        .replace(
-            /'/g,
-            "&#039;"
-        );
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 
 }
 
 
-/* =========================================================
-   TOAST
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| TOAST
+|--------------------------------------------------------------------------
+*/
 
-let toastTimer = null;
-
-
-function showToast(
+function showCheckoutToast(
     message,
-    type = ""
+    type = "success"
 ) {
 
     const toast =
@@ -1280,13 +1536,15 @@ function showToast(
 
 
     if (!toast) {
+
+        console.log(
+            "CHECKOUT TOAST:",
+            message
+        );
+
         return;
+
     }
-
-
-    clearTimeout(
-        toastTimer
-    );
 
 
     toast.textContent =
@@ -1294,19 +1552,21 @@ function showToast(
 
 
     toast.className =
-        "checkout-toast show";
+        "checkout-toast " +
+        type;
 
 
-    if (type) {
-
-        toast.classList.add(
-            type
-        );
-
-    }
+    toast.classList.add(
+        "show"
+    );
 
 
-    toastTimer =
+    clearTimeout(
+        window.checkoutToastTimer
+    );
+
+
+    window.checkoutToastTimer =
         setTimeout(
             function () {
 
@@ -1321,36 +1581,58 @@ function showToast(
 }
 
 
-/* =========================================================
-   DEBUG API
-========================================================= */
+/*
+|--------------------------------------------------------------------------
+| GLOBAL FUNCTIONS
+|--------------------------------------------------------------------------
+| These are exposed so inline HTML buttons such as
+| onclick="increaseCheckoutItem(0)" can use them.
+|--------------------------------------------------------------------------
+*/
 
-window.PAPPRITO_CHECKOUT = {
+window.increaseCheckoutItem =
+    increaseCheckoutItem;
 
-    getCart:
-        function () {
-            return checkoutCart;
-        },
+window.decreaseCheckoutItem =
+    decreaseCheckoutItem;
 
-    getSubtotal:
-        function () {
-            return checkoutSubtotal;
-        },
+window.removeCheckoutItem =
+    removeCheckoutItem;
 
-    getTotal:
-        function () {
-            return checkoutGrandTotal;
-        },
+window.submitOrder =
+    submitOrder;
 
-    submitOrder:
-        submitOrder,
+"checkout.html" — siguraduhin na GANITO ang script order
 
-    generateOrderNumber:
-        generateOrderNumber
+Huwag maglagay ulit ng Firebase config sa "checkout.js". Dapat ang dulo ng "checkout.html" ay ganito:
 
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script src="../firebase/firebase-config.js"></script>
+
+<script src="../assets/js/checkout.js"></script>
+
+At ang "firebase-config.js" naman ay dapat may exactly itong Firebase config:
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
+    authDomain: "papprito-orders.firebaseapp.com",
+    databaseURL: "https://papprito-orders-default-rtdb.firebaseio.com",
+    projectId: "papprito-orders",
+    storageBucket: "papprito-orders.firebasestorage.app",
+    messagingSenderId: "831941801424",
+    appId: "1:831941801424:web:40a99cdfb312dac2d275d5"
 };
 
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
 
-console.log(
-    "PAPPRITO CHECKOUT: Ready."
-);
+const db = firebase.database();
+
+Important: Sa bagong "checkout.js", wala nang "firebaseConfig" at wala nang "const db = firebase.database();" para maiwasan ang duplicate declaration error.
+
+Ang flow ngayon ay:
+
+Menu → Add to Cart → Checkout → Place Order → Firebase "/orders" → Receiving Orders/HRIS.
