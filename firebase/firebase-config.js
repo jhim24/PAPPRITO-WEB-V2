@@ -3,9 +3,11 @@
 // FIREBASE CONFIG
 // ==========================================
 
+"use strict";
+
 const firebaseConfig = {
 
-    apiKey: "AIzaSyAV9T5w_1azmPHIJcZpraXP06TItj7HEuA",
+    apiKey: "AIzaSyAV9T5w_1azmPHIJcZpraXP06ITt7jHeuA",
 
     authDomain: "papprito-orders.firebaseapp.com",
 
@@ -21,16 +23,37 @@ const firebaseConfig = {
 
 };
 
-// Initialize once only
 
-if(!firebase.apps.length){
+// ==========================================
+// INITIALIZE FIREBASE
+// ==========================================
 
-    firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+
+    firebase.initializeApp(
+        firebaseConfig
+    );
 
 }
 
-// Global Database
 
-const db = firebase.database();
+// ==========================================
+// GLOBAL DATABASE
+// ==========================================
 
-console.log("✅ PAPPRITO ERP Firebase Connected");
+const db =
+    firebase.database();
+
+
+// ==========================================
+// CONNECTION MESSAGE
+// ==========================================
+
+console.log(
+    "✅ PAPPRITO ERP Firebase Connected"
+);
+
+console.log(
+    "🔥 Firebase Database:",
+    db
+);
