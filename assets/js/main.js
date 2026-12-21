@@ -25,7 +25,9 @@ window.addEventListener("scroll", () => {
 
         link.classList.remove("active");
 
-        if (link.getAttribute("href") === "#" + current) {
+        if (
+            link.getAttribute("href") === "#" + current
+        ) {
 
             link.classList.add("active");
 
@@ -34,102 +36,189 @@ window.addEventListener("scroll", () => {
     });
 
 });
+
+
 /* ==========================================================
    MOBILE MENU
 ========================================================== */
 
-const menuToggle = document.querySelector(".menu-toggle");
-const mobileMenu = document.querySelector(".mobile-menu");
-const menuClose = document.querySelector(".menu-close");
-const menuOverlay = document.querySelector(".menu-overlay");
-const mobileLinks = document.querySelectorAll(".mobile-nav a");
+const menuToggle =
+    document.querySelector(".menu-toggle");
+
+const mobileMenu =
+    document.querySelector(".mobile-menu");
+
+const menuClose =
+    document.querySelector(".menu-close");
+
+const menuOverlay =
+    document.querySelector(".menu-overlay");
+
+const mobileLinks =
+    document.querySelectorAll(".mobile-nav a");
+
 
 /* ==========================================================
    OPEN MENU
 ========================================================== */
 
-menuToggle.addEventListener("click", () => {
+if (
+    menuToggle &&
+    mobileMenu &&
+    menuOverlay
+) {
 
-    console.log("Hamburger clicked");
+    menuToggle.addEventListener("click", () => {
 
-    mobileMenu.classList.add("active");
-    menuOverlay.classList.add("active");
+        console.log("Hamburger clicked");
 
-});
+        mobileMenu.classList.add("active");
+
+        menuOverlay.classList.add("active");
+
+    });
+
+}
+
 
 /* ==========================================================
    CLOSE MENU FUNCTION
 ========================================================== */
 
-function closeMenu(){
+function closeMenu() {
 
-    mobileMenu.classList.remove("active");
-    menuOverlay.classList.remove("active");
+    if (mobileMenu) {
+
+        mobileMenu.classList.remove("active");
+
+    }
+
+    if (menuOverlay) {
+
+        menuOverlay.classList.remove("active");
+
+    }
 
 }
+
 
 /* ==========================================================
    CLOSE BUTTON
 ========================================================== */
 
-menuClose.addEventListener("click", closeMenu);
+if (menuClose) {
+
+    menuClose.addEventListener(
+        "click",
+        closeMenu
+    );
+
+}
+
 
 /* ==========================================================
    OVERLAY
 ========================================================== */
 
-menuOverlay.addEventListener("click", closeMenu);
+if (menuOverlay) {
+
+    menuOverlay.addEventListener(
+        "click",
+        closeMenu
+    );
+
+}
+
 
 /* ==========================================================
-   CLOSE WHEN MENU IS CLICKED
+   CLOSE WHEN MENU LINK IS CLICKED
 ========================================================== */
 
-mobileLinks.forEach(link=>{
+mobileLinks.forEach(link => {
 
-    link.addEventListener("click", closeMenu);
+    link.addEventListener(
+        "click",
+        closeMenu
+    );
 
 });
+
+
 /* ==========================================================
    HERO VIDEO PLAY / PAUSE
 ========================================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
 
-    const button = document.getElementById("music-toggle");
-    const video = document.getElementById("hero-video");
+        const button =
+            document.getElementById(
+                "music-toggle"
+            );
 
-    if (!button || !video) return;
+        const video =
+            document.getElementById(
+                "hero-video"
+            );
 
-    button.addEventListener("click", async () => {
 
-        if (video.paused) {
+        /*
+        ------------------------------------------------------
+        HERO VIDEO NOT AVAILABLE ON THIS PAGE
+        ------------------------------------------------------
+        */
 
-            try {
+        if (!button || !video) {
 
-                await video.play();
-
-                button.innerHTML = `
-                    <i class="fa-solid fa-pause"></i>
-                    <span>Pause Video</span>
-                `;
-
-            } catch (err) {
-
-                console.error(err);
-
-            }
-
-        } else {
-
-            video.pause();
-
-            button.innerHTML = `
-                <i class="fa-solid fa-play"></i>
-                <span>Play Video</span>
-            `;
+            return;
 
         }
 
-    });
 
-});
+        /*
+        ------------------------------------------------------
+        PLAY / PAUSE
+        ------------------------------------------------------
+        */
+
+        button.addEventListener(
+            "click",
+            async () => {
+
+                if (video.paused) {
+
+                    try {
+
+                        await video.play();
+
+                        button.innerHTML = `
+                            <i class="fa-solid fa-pause"></i>
+                            <span>Pause Video</span>
+                        `;
+
+                    } catch (err) {
+
+                        console.error(
+                            "Hero video play error:",
+                            err
+                        );
+
+                    }
+
+                } else {
+
+                    video.pause();
+
+                    button.innerHTML = `
+                        <i class="fa-solid fa-play"></i>
+                        <span>Play Video</span>
+                    `;
+
+                }
+
+            }
+        );
+
+    }
+);
