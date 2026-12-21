@@ -368,6 +368,8 @@ function showMenuError(
     `;
 
 }
+
+
 /* ==========================================================
    PART 2 — CATEGORIES
 ========================================================== */
@@ -697,6 +699,8 @@ function initializeCategoryScroll(){
     }
 
 }
+
+
 /* ==========================================================
    PART 3 — PRODUCTS
 ========================================================== */
@@ -1240,6 +1244,8 @@ function updateMenuResultCount(
     `;
 
 }
+
+
 /* ==========================================================
    PART 4 — SEARCH + EMPTY STATE
 ========================================================== */
@@ -1519,6 +1525,8 @@ function resetMenu(){
     updateMenuResultCount();
 
 }
+
+
 /* ==========================================================
    PART 5 — PRODUCT MODAL
 ========================================================== */
@@ -1564,7 +1572,7 @@ function openProductModal(
 
 
     selectedQuantity =
-    0;
+        0;
 
 
     const modal =
@@ -1729,8 +1737,8 @@ function closeProductModal(){
         null;
 
 
-  selectedQuantity =
-    0;
+    selectedQuantity =
+        0;
 
 }
 
@@ -1817,6 +1825,8 @@ function decreaseModalQuantity(){
     updateModalTotal();
 
 }
+
+
 /* ==========================================================
    PLUS
 ========================================================== */
@@ -1981,6 +1991,8 @@ function initializeModalKeyboard(){
     );
 
 }
+
+
 /* ==========================================================
    PART 6 — CART ENGINE
 ========================================================== */
@@ -2431,6 +2443,8 @@ function getCartTotal(){
     return getCartSubtotal();
 
 }
+
+
 /* ==========================================================
    PART 7 — CART DISPLAY + DRAWER
 ========================================================== */
@@ -3023,6 +3037,8 @@ function initializeCartEvents(){
     }
 
 }
+
+
 /* ==========================================================
    PART 8 — CHECKOUT + EVENTS
 ========================================================== */
@@ -3054,6 +3070,10 @@ function initializeCheckout(){
             event.preventDefault();
 
 
+            /* ------------------------------------------
+               CHECK CART
+            ------------------------------------------ */
+
             if(
                 menuCart.length === 0
             ){
@@ -3067,15 +3087,25 @@ function initializeCheckout(){
             }
 
 
+            /* ------------------------------------------
+               SAVE LATEST CART
+            ------------------------------------------ */
+
+            saveCart();
+
+
             console.log(
-                "PAPPRITO ORDER:",
+                "PAPPRITO CHECKOUT CART:",
                 menuCart
             );
 
 
-            showMenuToast(
-                "Checkout system coming soon"
-            );
+            /* ------------------------------------------
+               GO TO CHECKOUT
+            ------------------------------------------ */
+
+            window.location.href =
+                "checkout.html";
 
         }
     );
@@ -3373,6 +3403,8 @@ function initializeMenuEvents(){
     initializeKeyboard();
 
 }
+
+
 /* ==========================================================
    PART 9 — FINAL GLOBAL API
 ========================================================== */
