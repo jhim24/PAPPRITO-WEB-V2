@@ -2,6 +2,7 @@
    PAPPRITO MAIN.JS
    SAFE GLOBAL SCRIPT
    Works on all PAPPRITO pages
+   VERSION: 20261221-2
 ========================================================== */
 
 "use strict";
@@ -21,8 +22,8 @@
 
 
     /*
-     * If this page does not have navigation,
-     * simply stop this section.
+     * This page may not have navigation.
+     * Nothing to do.
      */
 
     if (!sections.length || !navLinks.length) {
@@ -30,55 +31,80 @@
     }
 
 
-    window.addEventListener("scroll", function () {
+    window.addEventListener(
+        "scroll",
+        function () {
 
-        let current = "";
-
-
-        sections.forEach(function (section) {
-
-            const sectionTop =
-                section.offsetTop - 120;
+            let current = "";
 
 
-            if (window.scrollY >= sectionTop) {
+            sections.forEach(
+                function (section) {
 
-                const sectionId =
-                    section.getAttribute("id");
+                    const sectionTop =
+                        section.offsetTop - 120;
 
 
-                if (sectionId) {
+                    if (
+                        window.scrollY >=
+                        sectionTop
+                    ) {
 
-                    current = sectionId;
+                        const sectionId =
+                            section.getAttribute(
+                                "id"
+                            );
+
+
+                        if (sectionId) {
+
+                            current =
+                                sectionId;
+
+                        }
+
+                    }
 
                 }
-
-            }
-
-        });
+            );
 
 
-        navLinks.forEach(function (link) {
+            navLinks.forEach(
+                function (link) {
 
-            link.classList.remove("active");
+                    if (!link) {
+                        return;
+                    }
 
 
-            const href =
-                link.getAttribute("href");
+                    link.classList.remove(
+                        "active"
+                    );
 
 
-            if (
-                href &&
-                href === "#" + current
-            ) {
+                    const href =
+                        link.getAttribute(
+                            "href"
+                        );
 
-                link.classList.add("active");
 
-            }
+                    if (
+                        href &&
+                        href ===
+                        "#" + current
+                    ) {
 
-        });
+                        link.classList.add(
+                            "active"
+                        );
 
-    });
+                    }
+
+                }
+            );
+
+        }
+    );
 
 })();
 
@@ -90,19 +116,33 @@
 (function initializeMobileMenu() {
 
     const menuToggle =
-        document.querySelector(".menu-toggle");
+        document.querySelector(
+            ".menu-toggle"
+        );
+
 
     const mobileMenu =
-        document.querySelector(".mobile-menu");
+        document.querySelector(
+            ".mobile-menu"
+        );
+
 
     const menuClose =
-        document.querySelector(".menu-close");
+        document.querySelector(
+            ".menu-close"
+        );
+
 
     const menuOverlay =
-        document.querySelector(".menu-overlay");
+        document.querySelector(
+            ".menu-overlay"
+        );
+
 
     const mobileLinks =
-        document.querySelectorAll(".mobile-nav a");
+        document.querySelectorAll(
+            ".mobile-nav a"
+        );
 
 
     /*
@@ -129,14 +169,15 @@
         }
 
 
-        /*
-         * Restore body scrolling
-         * if the menu previously disabled it.
-         */
+        if (
+            document.body
+        ) {
 
-        document.body.classList.remove(
-            "menu-open"
-        );
+            document.body.classList.remove(
+                "menu-open"
+            );
+
+        }
 
     }
 
@@ -151,33 +192,57 @@
         menuOverlay
     ) {
 
-        menuToggle.addEventListener(
-            "click",
-            function (event) {
+        /*
+         * Prevent duplicate listener.
+         */
 
-                event.preventDefault();
+        if (
+            menuToggle.dataset
+                .mobileMenuInitialized !==
+            "true"
+        ) {
 
-                console.log(
-                    "PAPPRITO: Mobile menu opened"
-                );
-
-
-                mobileMenu.classList.add(
-                    "active"
-                );
-
-
-                menuOverlay.classList.add(
-                    "active"
-                );
+            menuToggle.dataset
+                .mobileMenuInitialized =
+                "true";
 
 
-                document.body.classList.add(
-                    "menu-open"
-                );
+            menuToggle.addEventListener(
+                "click",
+                function (event) {
 
-            }
-        );
+                    event.preventDefault();
+
+
+                    console.log(
+                        "PAPPRITO: Mobile menu opened"
+                    );
+
+
+                    mobileMenu.classList.add(
+                        "active"
+                    );
+
+
+                    menuOverlay.classList.add(
+                        "active"
+                    );
+
+
+                    if (
+                        document.body
+                    ) {
+
+                        document.body.classList.add(
+                            "menu-open"
+                        );
+
+                    }
+
+                }
+            );
+
+        }
 
     }
 
@@ -188,16 +253,29 @@
 
     if (menuClose) {
 
-        menuClose.addEventListener(
-            "click",
-            function (event) {
+        if (
+            menuClose.dataset
+                .mobileCloseInitialized !==
+            "true"
+        ) {
 
-                event.preventDefault();
+            menuClose.dataset
+                .mobileCloseInitialized =
+                "true";
 
-                closeMenu();
 
-            }
-        );
+            menuClose.addEventListener(
+                "click",
+                function (event) {
+
+                    event.preventDefault();
+
+                    closeMenu();
+
+                }
+            );
+
+        }
 
     }
 
@@ -208,14 +286,27 @@
 
     if (menuOverlay) {
 
-        menuOverlay.addEventListener(
-            "click",
-            function () {
+        if (
+            menuOverlay.dataset
+                .mobileOverlayInitialized !==
+            "true"
+        ) {
 
-                closeMenu();
+            menuOverlay.dataset
+                .mobileOverlayInitialized =
+                "true";
 
-            }
-        );
+
+            menuOverlay.addEventListener(
+                "click",
+                function () {
+
+                    closeMenu();
+
+                }
+            );
+
+        }
 
     }
 
@@ -224,7 +315,10 @@
      * MOBILE NAVIGATION LINKS
      */
 
-    if (mobileLinks.length) {
+    if (
+        mobileLinks &&
+        mobileLinks.length
+    ) {
 
         mobileLinks.forEach(
             function (link) {
@@ -232,6 +326,22 @@
                 if (!link) {
                     return;
                 }
+
+
+                if (
+                    link.dataset
+                        .mobileLinkInitialized ===
+                    "true"
+                ) {
+
+                    return;
+
+                }
+
+
+                link.dataset
+                    .mobileLinkInitialized =
+                    "true";
 
 
                 link.addEventListener(
@@ -257,7 +367,10 @@
         "keydown",
         function (event) {
 
-            if (event.key === "Escape") {
+            if (
+                event.key ===
+                "Escape"
+            ) {
 
                 closeMenu();
 
@@ -283,6 +396,7 @@
                 "music-toggle"
             );
 
+
         const video =
             document.getElementById(
                 "hero-video"
@@ -290,11 +404,14 @@
 
 
         /*
-         * This page does not have a hero video.
-         * Nothing to do.
+         * This page does not have
+         * a hero video.
          */
 
-        if (!button || !video) {
+        if (
+            !button ||
+            !video
+        ) {
 
             return;
 
@@ -302,11 +419,12 @@
 
 
         /*
-         * Prevent duplicate event listeners.
+         * Prevent duplicate listeners.
          */
 
         if (
-            button.dataset.videoInitialized ===
+            button.dataset
+                .videoInitialized ===
             "true"
         ) {
 
@@ -315,7 +433,8 @@
         }
 
 
-        button.dataset.videoInitialized =
+        button.dataset
+            .videoInitialized =
             "true";
 
 
@@ -327,7 +446,9 @@
             "click",
             async function () {
 
-                if (video.paused) {
+                if (
+                    video.paused
+                ) {
 
                     try {
 
@@ -364,7 +485,6 @@
             }
         );
 
-
     }
 
 
@@ -399,38 +519,7 @@ console.log(
     "PAPPRITO MAIN JS LOADED"
 );
 
-At palitan din natin ang script sa "menu.html"
 
-Sa pinakababa ng "menu.html", gamitin ito:
-
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
-<!-- Firebase Config -->
-<script src="../firebase/firebase-config.js"></script>
-
-<!-- Menu JS -->
-<script src="../assets/js/menu.js?v=20261221-2"></script>
-
-<!-- Main JS -->
-<script src="../assets/js/main.js?v=20261221-2"></script>
-
-Important: kailangan parehong bagong "main.js" ang nasa server at may "?v=20261221-2" ang script, para siguradong hindi gamitin ng Chrome ang lumang cached file.
-
-Pagkatapos, Ctrl + Shift + R.
-
-Sa Console dapat makita:
-
-PAPPRITO MAIN JS LOADED
-PAPPRITO PRODUCTS LOADED: 13
-PAPPRITO MENU READY
-Products: 13
-Categories: 6
-
-at dapat mawala na ang:
-
-main.js:51
-Cannot read properties of null
-
-Kung same pa rin kahit ito na ang uploaded code, ang susunod nating gagawin ay tingnan ang actual "main.js" na dine-deploy sa "papprito.com", dahil ibig sabihin ibang file/path ang binabasa ng website.
+console.log(
+    "PAPPRITO MAIN JS VERSION: 20261221-2"
+);
