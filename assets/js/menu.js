@@ -3046,6 +3046,7 @@ function initializeCartEvents(){
 
 /* ==========================================================
    CHECKOUT
+   Menu Cart → checkout.html
 ========================================================== */
 
 function initializeCheckout(){
@@ -3546,6 +3547,10 @@ console.log(
 
 console.log(
     "Modal + Cart + Firebase"
+);
+
+console.log(
+    "Checkout → checkout.html"
 );
 
 console.log(
